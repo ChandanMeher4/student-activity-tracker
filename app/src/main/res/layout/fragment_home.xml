@@ -12,9 +12,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="28dp">
 
-        <!-- Top Gamification Pills Row -->
+        <!-- Editorial Header + Compact Status Pills -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -26,77 +28,96 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:letterSpacing="0.06"
+                android:letterSpacing="0.08"
                 android:text="STUDYFLOW"
                 android:textColor="@color/sf_text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/pillStreak"
+            <!-- Streak Pill -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_streak"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="🔥 0d"
-                android:textColor="@color/sf_streak_orange"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:paddingVertical="5dp">
 
-            <TextView
-                android:id="@+id/pillXp"
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:src="@drawable/ic_flame"
+                    android:tint="@color/sf_streak_orange" />
+
+                <TextView
+                    android:id="@+id/pillStreak"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:fontFeatureSettings="tnum"
+                    android:text="0d"
+                    android:textColor="@color/sf_streak_orange"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- XP Pill -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_pill_xp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="⚡ 0 XP"
-                android:textColor="@color/sf_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:paddingVertical="5dp">
 
-            <TextView
-                android:id="@+id/pillGems"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_pill_freeze"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="💎 50"
-                android:textColor="@color/sf_freeze_blue"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:src="@drawable/ic_bolt"
+                    android:tint="@color/sf_primary" />
+
+                <TextView
+                    android:id="@+id/pillXp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:fontFeatureSettings="tnum"
+                    android:text="0 XP"
+                    android:textColor="@color/sf_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Greeting -->
         <TextView
             android:id="@+id/tvGreeting"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Hello, Student! 👋"
+            android:layout_marginTop="8dp"
+            android:letterSpacing="-0.02"
+            android:text="Hello, Student"
             android:textColor="@color/sf_text_primary"
-            android:textSize="26sp"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvGoalSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Goal: Full-Stack Developer • Level 1 Apprentice"
+            android:layout_marginTop="2dp"
+            android:text="Full-Stack Developer • Level 1 Apprentice"
             android:textColor="@color/sf_text_muted"
             android:textSize="13sp" />
 
-        <!-- Daily Progress Card -->
+        <!-- Hero Progress Card (Deep Slate Architectural Surface) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_header"
+            android:background="@drawable/bg_hero_card"
             android:orientation="vertical"
             android:padding="20dp">
 
@@ -110,8 +131,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="DAILY GOAL &amp; PROGRESS"
-                    android:textColor="#E9E5FF"
+                    android:letterSpacing="0.08"
+                    android:text="DAILY PROGRESS"
+                    android:textColor="#B5B2D6"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -119,8 +141,9 @@
                     android:id="@+id/tvDailyXpStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0 / 50 XP today"
-                    android:textColor="#FFFFFF"
+                    android:fontFeatureSettings="tnum"
+                    android:text="0 / 50 XP"
+                    android:textColor="#E2DFF9"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -129,39 +152,43 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
+                android:baselineAligned="true"
+                android:gravity="bottom"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/tvCompletedCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
                     android:text="0"
                     android:textColor="#FFFFFF"
-                    android:textSize="36sp"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=" / "
-                    android:textColor="#E9E5FF"
-                    android:textSize="22sp" />
+                    android:textColor="#8E8BB4"
+                    android:textSize="20sp" />
 
                 <TextView
                     android:id="@+id/tvTotalCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
                     android:text="4"
-                    android:textColor="#FFFFFF"
-                    android:textSize="22sp" />
+                    android:textColor="#C9C6E8"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="tasks completed"
-                    android:textColor="#F0EDFF"
+                    android:textColor="#B5B2D6"
                     android:textSize="13sp" />
             </LinearLayout>
 
@@ -169,64 +196,72 @@
                 android:id="@+id/progressBar"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="9dp"
+                android:layout_height="6dp"
                 android:layout_marginTop="14dp"
                 android:max="100"
                 android:progress="0"
-                android:progressBackgroundTint="#8074D8"
-                android:progressTint="#FFFFFF" />
+                android:progressBackgroundTint="#3B3863"
+                android:progressTint="#8379F2" />
 
             <TextView
                 android:id="@+id/tvMotivation"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Complete a task or log study time to build your streak ✨"
-                android:textColor="#FFFFFF"
+                android:text="Complete a task or log a study session to extend your streak"
+                android:textColor="#D0CEE9"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Quick Action & Coding Snapshot Row -->
+        <!-- Two Clean Metric Action Cards -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/cardLogActivity"
                 android:layout_width="0dp"
-                android:layout_height="92dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center"
                 android:orientation="vertical"
-                android:padding="10dp">
+                android:padding="14dp">
+
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_icon_badge">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_clock"
+                        android:tint="@color/sf_primary" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="⏱️"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="+ Log Activity"
-                    android:textColor="@color/sf_primary"
-                    android:textSize="13sp"
+                    android:layout_marginTop="10dp"
+                    android:text="Log Session"
+                    android:textColor="@color/sf_text_primary"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvStudyMinutesSummary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFeatureSettings="tnum"
                     android:text="0m logged today"
                     android:textColor="@color/sf_text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <View
@@ -236,49 +271,59 @@
             <LinearLayout
                 android:id="@+id/cardCpSnapshot"
                 android:layout_width="0dp"
-                android:layout_height="92dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center"
                 android:orientation="vertical"
-                android:padding="10dp">
+                android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="💻"
-                    android:textSize="22sp" />
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_icon_badge">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_code"
+                        android:tint="@color/sf_primary" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvCpTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Link LC / CC"
+                    android:layout_marginTop="10dp"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:text="Coding Profiles"
                     android:textColor="@color/sf_text_primary"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvCpSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Tap to sync ratings"
+                    android:text="Sync LeetCode &amp; CodeChef"
                     android:textColor="@color/sf_text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- AI Quick Banner -->
+        <!-- Minimal AI Mentor Banner -->
         <LinearLayout
             android:id="@+id/cardAskTutorBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_card"
             android:clickable="true"
             android:focusable="true"
@@ -286,11 +331,18 @@
             android:orientation="horizontal"
             android:padding="14dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🤖"
-                android:textSize="22sp" />
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_icon_badge">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_nav_tutor"
+                    android:tint="@color/sf_primary" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -302,7 +354,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ask your AI Study &amp; Career Tutor"
+                    android:text="AI Study Mentor"
                     android:textColor="@color/sf_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -310,18 +362,16 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Get rating boost tips, roadmaps, or assignment help"
+                    android:text="Rating advice, roadmaps, and assignment plans"
                     android:textColor="@color/sf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="→"
-                android:textColor="@color/sf_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_arrow_right"
+                android:tint="@color/sf_text_muted" />
         </LinearLayout>
 
         <!-- Schedule Section -->
@@ -329,7 +379,7 @@
             android:id="@+id/sectionSchedule"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="24dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -337,16 +387,17 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:letterSpacing="-0.01"
                 android:text="Today's Schedule"
                 android:textColor="@color/sf_text_primary"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnViewAllSchedule"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="4dp"
+                android:paddingVertical="4dp"
                 android:text="Open Planner"
                 android:textColor="@color/sf_primary"
                 android:textSize="13sp"
@@ -360,14 +411,15 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="12dp" />
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp" />
 
         <!-- Tasks Section -->
         <LinearLayout
             android:id="@+id/sectionTasks"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="24dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -375,9 +427,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="My Tasks"
+                android:letterSpacing="-0.01"
+                android:text="Tasks"
                 android:textColor="@color/sf_text_primary"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -387,9 +440,9 @@
                 android:background="@drawable/bg_header"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="8dp"
-                android:text="+ Add Task"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="7dp"
+                android:text="+ New Task"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -402,16 +455,18 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="10dp" />
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp" />
 
-        <!-- Recent Activity Logs -->
+        <!-- Recent Activity Section -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="Recent Activity Log"
+            android:layout_marginTop="24dp"
+            android:letterSpacing="-0.01"
+            android:text="Recent Activity"
             android:textColor="@color/sf_text_primary"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -422,10 +477,6 @@
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="14dp" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="24dp" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

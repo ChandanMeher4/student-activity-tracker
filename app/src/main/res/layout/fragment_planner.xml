@@ -4,7 +4,8 @@
     android:layout_height="match_parent"
     android:background="@color/sf_background"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="18dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,7 +22,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Study Planner"
+                android:letterSpacing="-0.02"
+                android:text="Planner"
                 android:textColor="@color/sf_text_primary"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -29,7 +31,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Track assignments &amp; get AI action plans"
+                android:layout_marginTop="2dp"
+                android:text="Assignments and daily time blocks"
                 android:textColor="@color/sf_text_muted"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -42,44 +45,43 @@
             android:clickable="true"
             android:focusable="true"
             android:paddingHorizontal="14dp"
-            android:paddingVertical="9dp"
+            android:paddingVertical="8dp"
             android:text="+ Add"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Sub-tab switcher -->
+    <!-- Linear / iOS-style Segmented Control -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:background="@drawable/bg_card"
+        android:layout_height="42dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_segmented_track"
         android:orientation="horizontal"
         android:padding="4dp">
 
         <TextView
             android:id="@+id/tabAssignments"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/bg_header"
+            android:background="@drawable/bg_segmented_active"
             android:gravity="center"
             android:text="Assignments"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/sf_text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tabSchedule"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
             android:text="Schedule"
             android:textColor="@color/sf_text_muted"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -89,6 +91,6 @@
         android:layout_marginTop="14dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="16dp" />
+        android:paddingBottom="18dp" />
 
 </LinearLayout>

@@ -3,26 +3,43 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="sf_background">#F7F7FC</color>
+    <!-- Core Editorial Neutrals -->
+    <color name="sf_background">#F6F6F9</color>
     <color name="sf_surface">#FFFFFF</color>
-    <color name="sf_surface_alt">#F0EFFA</color>
-    <color name="sf_border">#EEEEF5</color>
+    <color name="sf_surface_alt">#F0F0F5</color>
+    <color name="sf_surface_elevated">#FAF9FD</color>
+    <color name="sf_border">#E6E6EE</color>
+    <color name="sf_divider">#EFEFF5</color>
 
-    <color name="sf_primary">#7567E8</color>
-    <color name="sf_primary_light">#A18CF5</color>
-    <color name="sf_primary_soft">#ECE9FF</color>
+    <!-- Brand & Hero -->
+    <color name="sf_primary">#5B4FE9</color>
+    <color name="sf_primary_dark">#463BC9</color>
+    <color name="sf_primary_light">#8379F2</color>
+    <color name="sf_primary_soft">#EFEDFE</color>
+    <color name="sf_hero_start">#161624</color>
+    <color name="sf_hero_end">#28264A</color>
 
-    <color name="sf_text_primary">#24233A</color>
-    <color name="sf_text_body">#35334B</color>
-    <color name="sf_text_muted">#85849A</color>
+    <!-- Ink Hierarchy -->
+    <color name="sf_text_primary">#141422</color>
+    <color name="sf_text_body">#3B3B4F</color>
+    <color name="sf_text_muted">#717188</color>
+    <color name="sf_text_subtle">#9A9AB0</color>
 
-    <color name="sf_streak_orange">#FF7A1A</color>
-    <color name="sf_streak_bg">#FFF2E6</color>
-    <color name="sf_success">#1FA971</color>
-    <color name="sf_success_bg">#E6F7F0</color>
-    <color name="sf_warning">#E09F1F</color>
-    <color name="sf_warning_bg">#FFF6E0</color>
-    <color name="sf_danger">#DC4C64</color>
-    <color name="sf_freeze_blue">#2B95FF</color>
-    <color name="sf_freeze_bg">#E6F3FF</color>
+    <!-- Semantic Tints (Sober & Desaturated) -->
+    <color name="sf_streak_orange">#D95D1E</color>
+    <color name="sf_streak_bg">#FDF2EC</color>
+    <color name="sf_streak_border">#F5D8C7</color>
+
+    <color name="sf_success">#17875B</color>
+    <color name="sf_success_bg">#EAF7F1</color>
+
+    <color name="sf_warning">#B97A13</color>
+    <color name="sf_warning_bg">#FCF5E6</color>
+
+    <color name="sf_danger">#C23B4B</color>
+    <color name="sf_danger_bg">#FCEEEF</color>
+
+    <color name="sf_freeze_blue">#246BCE</color>
+    <color name="sf_freeze_bg">#EEF4FC</color>
+    <color name="sf_freeze_border">#C9DCF7</color>
 </resources>

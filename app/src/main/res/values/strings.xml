@@ -3,9 +3,9 @@
 
     <string name="nav_home">Home</string>
     <string name="nav_planner">Planner</string>
-    <string name="nav_tutor">AI Tutor</string>
+    <string name="nav_tutor">Mentor</string>
     <string name="nav_profile">Profile</string>
 
-    <string name="widget_streak_description">Shows your daily StudyFlow streak, XP, and daily goal progress.</string>
+    <string name="widget_streak_description">Shows your daily StudyFlow streak, XP progress, and weekly consistency.</string>
     <string name="widget_tap_to_open">Tap to log study activity</string>
 </resources>

@@ -11,63 +11,157 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Bottom Navigation -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/sf_border" />
+
+    <!-- Editorial Bottom Navigation -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="66dp"
+        android:layout_height="64dp"
         android:background="@color/sf_surface"
-        android:elevation="8dp"
         android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
 
-        <TextView
+        <!-- Home -->
+        <LinearLayout
             android:id="@+id/navHome"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
-            android:lineSpacingExtra="2dp"
-            android:text="⌂\nHome"
-            android:textColor="@color/sf_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
 
-        <TextView
+            <FrameLayout
+                android:id="@+id/navHomePill"
+                android:layout_width="50dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_nav_active_pill">
+
+                <ImageView
+                    android:id="@+id/navHomeIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_nav_home"
+                    android:tint="@color/sf_primary" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navHomeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_home"
+                android:textColor="@color/sf_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Planner -->
+        <LinearLayout
             android:id="@+id/navPlanner"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
-            android:lineSpacingExtra="2dp"
-            android:text="▦\nPlanner"
-            android:textColor="@color/sf_text_muted"
-            android:textSize="12sp" />
+            android:orientation="vertical">
 
-        <TextView
+            <FrameLayout
+                android:id="@+id/navPlannerPill"
+                android:layout_width="50dp"
+                android:layout_height="28dp">
+
+                <ImageView
+                    android:id="@+id/navPlannerIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_nav_planner"
+                    android:tint="@color/sf_text_muted" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navPlannerLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_planner"
+                android:textColor="@color/sf_text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- AI Mentor -->
+        <LinearLayout
             android:id="@+id/navTutor"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
-            android:lineSpacingExtra="2dp"
-            android:text="✦\nAI Tutor"
-            android:textColor="@color/sf_text_muted"
-            android:textSize="12sp" />
+            android:orientation="vertical">
 
-        <TextView
+            <FrameLayout
+                android:id="@+id/navTutorPill"
+                android:layout_width="50dp"
+                android:layout_height="28dp">
+
+                <ImageView
+                    android:id="@+id/navTutorIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_nav_tutor"
+                    android:tint="@color/sf_text_muted" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navTutorLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_tutor"
+                android:textColor="@color/sf_text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Profile -->
+        <LinearLayout
             android:id="@+id/navProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
-            android:lineSpacingExtra="2dp"
-            android:text="●\nProfile"
-            android:textColor="@color/sf_text_muted"
-            android:textSize="12sp" />
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/navProfilePill"
+                android:layout_width="50dp"
+                android:layout_height="28dp">
+
+                <ImageView
+                    android:id="@+id/navProfileIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_nav_profile"
+                    android:tint="@color/sf_text_muted" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navProfileLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_profile"
+                android:textColor="@color/sf_text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
 
     </LinearLayout>
 

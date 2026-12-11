@@ -32,9 +32,9 @@ object AiTutorService {
             val geminiResult = callGeminiApi(
                 apiKey = apiKey,
                 systemInstruction = """
-                    You are StudyFlow AI Tutor, a personalized student mentor and technical coach.
-                    Always ground your advice in the student's actual data below (their CodeChef/LeetCode ratings, solved problem breakdown, target career goal, streak, and pending assignments).
-                    Give concrete, numbered steps and avoid generic platitudes. Keep responses crisp, structured, and easy to read on a phone screen.
+                    You are StudyFlow AI Mentor, a concise and thoughtful academic and engineering coach.
+                    Ground every response in the student's actual profile metrics (CodeChef/LeetCode ratings, solved counts, target career goal, streak, and pending assignments).
+                    Give concrete, numbered steps. Do not use emojis. Keep formatting clean and scannable on a phone screen.
                 """.trimIndent(),
                 prompt = "STUDENT CONTEXT:\n$contextSummary\n\nSTUDENT QUESTION:\n$userPrompt"
             )
@@ -48,9 +48,9 @@ object AiTutorService {
 
         val offlineText = SmartOfflineAdvisor.answerQuery(snapshot, userPrompt)
         val label = if (apiKey.isNotBlank()) {
-            "Smart Offline Guide (API fallback)"
+            "Offline Guide (Fallback)"
         } else {
-            "Smart Offline Guide"
+            "Offline Guide"
         }
         AiReply(text = offlineText, sourceLabel = label)
     }
@@ -79,7 +79,7 @@ object AiTutorService {
         if (apiKey.isNotBlank()) {
             val geminiResult = callGeminiApi(
                 apiKey = apiKey,
-                systemInstruction = "You are StudyFlow Assignment Analyzer. Give concise, actionable, numbered steps tailored to the student's profile and target goal.",
+                systemInstruction = "You are StudyFlow Assignment Analyzer. Give concise, actionable, numbered steps tailored to the student's profile and target goal. Do not use emojis.",
                 prompt = "STUDENT CONTEXT:\n$contextSummary\n\n$prompt"
             )
             if (geminiResult.isSuccess) {
@@ -92,7 +92,7 @@ object AiTutorService {
 
         AiReply(
             text = SmartOfflineAdvisor.analyzeAssignment(snapshot, assignment),
-            sourceLabel = if (apiKey.isNotBlank()) "Smart Offline Guide (API fallback)" else "Smart Offline Guide"
+            sourceLabel = if (apiKey.isNotBlank()) "Offline Guide (Fallback)" else "Offline Guide"
         )
     }
 
@@ -230,7 +230,7 @@ object SmartOfflineAdvisor {
                             appendLine("   • First step: ${firstStepHint(a)}")
                         }
                         appendLine()
-                        append("Tip: Open Planner → tap '🤖 Analyze with AI' on any assignment to save a full 4-part guide directly on that card.")
+                        append("Tip: Open Planner and tap 'Analyze Plan' on any assignment to save a full 4-part guide directly on that card.")
                     }
                 }
             }
@@ -344,7 +344,7 @@ object SmartOfflineAdvisor {
 
         return buildString {
             appendLine("Today's Focus Plan for ${p.name}:")
-            appendLine("• Streak: 🔥 ${p.currentStreak} days • Daily Goal: ${p.todayXp}/${p.dailyXpGoal} XP (${if (remainingXp == 0) "Completed!" else "$remainingXp XP left"})")
+            appendLine("• Streak: ${p.currentStreak} days • Daily Goal: ${p.todayXp}/${p.dailyXpGoal} XP (${if (remainingXp == 0) "Completed" else "$remainingXp XP remaining"})")
             appendLine()
             if (openTasks.isNotEmpty()) {
                 appendLine("1. Knock out top task: '${openTasks.first().title}' (+${openTasks.first().xpReward} XP).")

@@ -5,14 +5,13 @@
     android:background="@color/sf_background"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Editorial Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/sf_surface"
-        android:elevation="2dp"
         android:orientation="vertical"
-        android:paddingHorizontal="18dp"
+        android:paddingHorizontal="20dp"
         android:paddingTop="16dp"
         android:paddingBottom="12dp">
 
@@ -31,9 +30,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="AI Study &amp; Career Tutor"
+                    android:letterSpacing="-0.02"
+                    android:text="AI Mentor"
                     android:textColor="@color/sf_text_primary"
-                    android:textSize="20sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -43,7 +43,7 @@
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:text="Personalized to your ratings, goals &amp; assignments"
+                    android:text="Context synced to your ratings, goals, and assignments"
                     android:textColor="@color/sf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -53,19 +53,21 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_chip"
-                android:paddingHorizontal="10dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
-                android:text="Reset"
-                android:textColor="@color/sf_text_muted"
+                android:text="Clear"
+                android:textColor="@color/sf_text_body"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Quick Prompts -->
+        <!-- Clean Quick Prompt Chips -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:scrollbars="none">
 
             <LinearLayout
@@ -78,10 +80,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_chip"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="7dp"
-                    android:text="📈 Increase CP Rating"
-                    android:textColor="@color/sf_primary"
+                    android:text="Raise CP Rating"
+                    android:textColor="@color/sf_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -91,10 +95,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_chip"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="7dp"
-                    android:text="🌐 Full-Stack Roadmap"
-                    android:textColor="@color/sf_primary"
+                    android:text="Full-Stack Roadmap"
+                    android:textColor="@color/sf_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -104,10 +110,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_chip"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="7dp"
-                    android:text="📘 Analyze Assignments"
-                    android:textColor="@color/sf_primary"
+                    android:text="Review Assignments"
+                    android:textColor="@color/sf_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -117,15 +125,22 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_chip"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="7dp"
-                    android:text="🎯 What to study today?"
-                    android:textColor="@color/sf_primary"
+                    android:text="Today's Plan"
+                    android:textColor="@color/sf_text_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </HorizontalScrollView>
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/sf_border" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvChat"
@@ -133,7 +148,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:padding="14dp" />
+        android:padding="16dp" />
 
     <ProgressBar
         android:id="@+id/pbTutorLoading"
@@ -143,23 +158,28 @@
         android:indeterminate="true"
         android:visibility="gone" />
 
-    <!-- Input Bar -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/sf_border" />
+
+    <!-- Clean Input Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/sf_surface"
-        android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp">
 
         <EditText
             android:id="@+id/etTutorPrompt"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/bg_chip"
-            android:hint="Ask your tutor anything..."
+            android:background="@drawable/bg_input"
+            android:hint="Ask about ratings, roadmaps, or assignments..."
             android:imeOptions="actionSend"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="3"
@@ -169,19 +189,21 @@
             android:textColorHint="@color/sf_text_muted"
             android:textSize="14sp" />
 
-        <TextView
+        <FrameLayout
             android:id="@+id/btnSendPrompt"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_header"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_avatar_monogram"
             android:clickable="true"
-            android:focusable="true"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="10dp"
-            android:text="Send"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_send"
+                android:tint="@color/white" />
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>

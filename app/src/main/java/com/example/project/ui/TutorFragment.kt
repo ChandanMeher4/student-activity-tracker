@@ -92,9 +92,9 @@ class TutorFragment : Fragment() {
     private fun renderContext(snap: DashboardSnapshot) {
         val p = snap.profile
         val hasGemini = AiTutorService.resolveApiKey(snap).isNotBlank()
-        val mode = if (hasGemini) "Gemini AI Ready" else "Smart Offline Guide"
-        val lcText = if (p.leetcodeSolved > 0 || p.leetcodeRating > 0) "LC:${p.leetcodeRating}/${p.leetcodeSolved}sol" else "LC:unlinked"
-        val ccText = if (p.codechefRating > 0) "CC:${p.codechefRating}" else "CC:unlinked"
+        val mode = if (hasGemini) "Gemini AI" else "Offline Guide"
+        val lcText = if (p.leetcodeSolved > 0 || p.leetcodeRating > 0) "LC ${p.leetcodeRating}/${p.leetcodeSolved}" else "LC unlinked"
+        val ccText = if (p.codechefRating > 0) "CC ${p.codechefRating}" else "CC unlinked"
         val pendingCount = snap.assignments.count { it.status != AssignmentStatus.SUBMITTED }
         binding.tvTutorContext.text = "$mode • ${p.targetGoal} • $lcText • $ccText • $pendingCount pending"
     }
@@ -110,6 +110,7 @@ class TutorFragment : Fragment() {
         isGenerating = true
         binding.pbTutorLoading.visibility = View.VISIBLE
         binding.btnSendPrompt.isEnabled = false
+        binding.btnSendPrompt.alpha = 0.5f
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -124,6 +125,7 @@ class TutorFragment : Fragment() {
                 if (_binding != null) {
                     binding.pbTutorLoading.visibility = View.GONE
                     binding.btnSendPrompt.isEnabled = true
+                    binding.btnSendPrompt.alpha = 1f
                 }
             }
         }

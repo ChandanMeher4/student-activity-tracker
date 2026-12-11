@@ -290,18 +290,18 @@ class StudyFlowRepository(private val appContext: Context) {
         val unlockedNow = evaluateAndStoreBadges(outcome.updatedProfile)
 
         return buildString {
-            append("+$xpEarned XP, +$gemsEarned gems")
+            append("+$xpEarned XP, +$gemsEarned pts")
             if (outcome.streakChanged) {
-                append(" • 🔥 ${outcome.updatedProfile.currentStreak}-day streak!")
+                append(" • ${outcome.updatedProfile.currentStreak}-day streak")
             }
             if (outcome.freezeConsumed) {
-                append(" • ❄️ Streak Freeze protected your streak!")
+                append(" • Streak Freeze applied")
             }
             if (outcome.dailyGoalJustReached) {
-                append(" • 🎯 Daily goal complete (+10 bonus gems)!")
+                append(" • Daily goal reached (+10 bonus pts)")
             }
             if (unlockedNow.isNotEmpty()) {
-                append(" • 🏅 Unlocked: ${unlockedNow.joinToString(", ")}")
+                append(" • Badge unlocked: ${unlockedNow.joinToString(", ")}")
             }
         }
     }

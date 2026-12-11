@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_pending"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="15dp">
 
-    <!-- Top Hero Row: Flame Mascot + Big Streak Number + Status/Freeze Pills -->
+    <!-- Top Hero Row: Flame Mascot + Big Streak Number + Status/Freeze Metadata -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,15 +16,15 @@
 
         <ImageView
             android:id="@+id/widgetMascot"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:contentDescription="@string/app_name"
             android:src="@drawable/ic_widget_flame_lit" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -38,10 +38,11 @@
                     android:id="@+id/widgetStreakNumber"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
                     android:includeFontPadding="false"
                     android:text="0"
                     android:textColor="#FFFFFF"
-                    android:textSize="32sp"
+                    android:textSize="30sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -50,10 +51,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_marginBottom="4dp"
-                    android:letterSpacing="0.04"
+                    android:letterSpacing="0.06"
                     android:text="DAY STREAK"
-                    android:textColor="#F5F3FF"
-                    android:textSize="11sp"
+                    android:textColor="#EAE7FA"
+                    android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -63,9 +64,9 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Do 1 quick task to light today's flame!"
-                android:textColor="#E2DEFF"
-                android:textSize="12sp" />
+                android:text="Complete a task to extend today's streak"
+                android:textColor="#D0CEE9"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -79,6 +80,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_widget_cta"
+                android:fontFeatureSettings="tnum"
                 android:paddingHorizontal="9dp"
                 android:paddingVertical="4dp"
                 android:text="0/50 XP"
@@ -91,8 +93,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="❄️ 1  •  💎 50"
-                android:textColor="#E9E5FF"
+                android:fontFeatureSettings="tnum"
+                android:text="1 Freeze • 50 pts"
+                android:textColor="#D0CEE9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -103,14 +106,14 @@
         android:id="@+id/widgetProgressBar"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="6dp"
+        android:layout_height="5dp"
         android:layout_marginTop="10dp"
         android:max="100"
         android:progress="0"
-        android:progressBackgroundTint="#44FFFFFF"
+        android:progressBackgroundTint="#38FFFFFF"
         android:progressTint="#FFFFFF" />
 
-    <!-- Iconic 7-Day Duolingo-Style Week Row + Action Button -->
+    <!-- 7-Day Week Row + Action Button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -118,7 +121,6 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <!-- M -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -128,12 +130,12 @@
 
             <TextView
                 android:id="@+id/dayDot0"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:background="@drawable/bg_widget_day_muted"
                 android:gravity="center"
                 android:text=""
-                android:textColor="#FF7A1A"
+                android:textColor="#D95D1E"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -143,12 +145,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="M"
-                android:textColor="#EAE6FF"
+                android:textColor="#E2DFF9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- T -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -158,12 +159,12 @@
 
             <TextView
                 android:id="@+id/dayDot1"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:background="@drawable/bg_widget_day_muted"
                 android:gravity="center"
                 android:text=""
-                android:textColor="#FF7A1A"
+                android:textColor="#D95D1E"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -173,12 +174,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="T"
-                android:textColor="#EAE6FF"
+                android:textColor="#E2DFF9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- W -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -188,12 +188,12 @@
 
             <TextView
                 android:id="@+id/dayDot2"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:background="@drawable/bg_widget_day_muted"
                 android:gravity="center"
                 android:text=""
-                android:textColor="#FF7A1A"
+                android:textColor="#D95D1E"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -203,12 +203,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="W"
-                android:textColor="#EAE6FF"
+                android:textColor="#E2DFF9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- T -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -218,12 +217,12 @@
 
             <TextView
                 android:id="@+id/dayDot3"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:background="@drawable/bg_widget_day_muted"
                 android:gravity="center"
                 android:text=""
-                android:textColor="#FF7A1A"
+                android:textColor="#D95D1E"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -233,12 +232,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="T"
-                android:textColor="#EAE6FF"
+                android:textColor="#E2DFF9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- F -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -248,12 +246,12 @@
 
             <TextView
                 android:id="@+id/dayDot4"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:background="@drawable/bg_widget_day_muted"
                 android:gravity="center"
                 android:text=""
-                android:textColor="#FF7A1A"
+                android:textColor="#D95D1E"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -263,12 +261,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="F"
-                android:textColor="#EAE6FF"
+                android:textColor="#E2DFF9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- S -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -278,12 +275,12 @@
 
             <TextView
                 android:id="@+id/dayDot5"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:background="@drawable/bg_widget_day_muted"
                 android:gravity="center"
                 android:text=""
-                android:textColor="#FF7A1A"
+                android:textColor="#D95D1E"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -293,12 +290,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="S"
-                android:textColor="#EAE6FF"
+                android:textColor="#E2DFF9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- S -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -308,12 +304,12 @@
 
             <TextView
                 android:id="@+id/dayDot6"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:background="@drawable/bg_widget_day_muted"
                 android:gravity="center"
                 android:text=""
-                android:textColor="#FF7A1A"
+                android:textColor="#D95D1E"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -323,7 +319,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="S"
-                android:textColor="#EAE6FF"
+                android:textColor="#E2DFF9"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -336,7 +332,7 @@
             android:background="@drawable/bg_widget_cta"
             android:paddingHorizontal="10dp"
             android:paddingVertical="7dp"
-            android:text="AI Tutor →"
+            android:text="Mentor"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold" />

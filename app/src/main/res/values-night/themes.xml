@@ -6,6 +6,8 @@
         <item name="colorSurface">@color/sf_surface</item>
         <item name="android:colorBackground">@color/sf_background</item>
         <item name="android:statusBarColor">@color/sf_background</item>
+        <item name="android:navigationBarColor">@color/sf_surface</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.StudyFlow.Dialog</item>
     </style>
 </resources>

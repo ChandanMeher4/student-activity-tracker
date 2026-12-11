@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.project.R
 import com.example.project.databinding.ItemChatMessageBinding
 import com.example.project.model.ChatMessage
+import java.util.Locale
 
 class ChatAdapter : RecyclerView.Adapter<ChatAdapter.Holder>() {
 
@@ -43,16 +44,17 @@ class ChatAdapter : RecyclerView.Adapter<ChatAdapter.Holder>() {
                 b.chatBubble.setBackgroundResource(R.drawable.bg_chat_user)
                 b.tvChatContent.setTextColor(ContextCompat.getColor(ctx, R.color.white))
                 b.tvChatSource.visibility = View.GONE
+                b.tvChatContent.text = msg.content
             } else {
                 b.chatRowRoot.gravity = Gravity.START
                 bubbleParams.gravity = Gravity.START
                 b.chatBubble.setBackgroundResource(R.drawable.bg_chat_ai)
                 b.tvChatContent.setTextColor(ContextCompat.getColor(ctx, R.color.sf_text_body))
                 b.tvChatSource.visibility = if (msg.sourceLabel.isNotBlank()) View.VISIBLE else View.GONE
-                b.tvChatSource.text = msg.sourceLabel
+                b.tvChatSource.text = msg.sourceLabel.uppercase(Locale.getDefault())
+                b.tvChatContent.text = UiFormatters.formatAiText(msg.content)
             }
             b.chatBubble.layoutParams = bubbleParams
-            b.tvChatContent.text = msg.content
         }
     }
 }

@@ -86,14 +86,14 @@ class StreakWidgetProvider : AppWidgetProvider() {
 
             val streakUnit = if (profile.currentStreak == 1) "DAY STREAK" else "DAYS STREAK"
             val subtitle = when {
-                goalReached -> "Daily goal complete! Lv.${level.level} ${level.rankTitle}"
-                activeToday -> "Flame lit today! ${(profile.dailyXpGoal - profile.todayXp).coerceAtLeast(0)} XP to goal"
-                profile.currentStreak > 0 -> "Extend your ${profile.currentStreak}-day streak before midnight!"
-                else -> "Complete 1 task to spark your streak!"
+                goalReached -> "Daily goal complete • Lv.${level.level} ${level.rankTitle}"
+                activeToday -> "Active today • ${(profile.dailyXpGoal - profile.todayXp).coerceAtLeast(0)} XP to goal"
+                profile.currentStreak > 0 -> "Extend your ${profile.currentStreak}-day streak today"
+                else -> "Complete one task to start your streak"
             }
 
             val badgeText = when {
-                goalReached -> "DONE ✓"
+                goalReached -> "DONE"
                 activeToday -> "${profile.todayXp}/${profile.dailyXpGoal} XP"
                 else -> "0/${profile.dailyXpGoal} XP"
             }
@@ -120,6 +120,7 @@ class StreakWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
+            val freezeLabel = if (profile.streakFreezes == 1) "Freeze" else "Freezes"
             val views = RemoteViews(context.packageName, R.layout.widget_streak).apply {
                 setInt(
                     R.id.widgetRoot,
@@ -136,12 +137,12 @@ class StreakWidgetProvider : AppWidgetProvider() {
                 setTextViewText(R.id.widgetGoalBadge, badgeText)
                 setTextViewText(
                     R.id.widgetFreezeText,
-                    "❄️ ${profile.streakFreezes}  •  💎 ${profile.gems}  •  ⚡ ${profile.totalXp}"
+                    "${profile.streakFreezes} $freezeLabel • ${profile.totalXp} XP"
                 )
                 setProgressBar(R.id.widgetProgressBar, 100, goalPct, false)
                 setTextViewText(
                     R.id.widgetCtaBtn,
-                    if (activeToday) "AI Tutor →" else "Start →"
+                    if (activeToday) "Mentor" else "Start"
                 )
 
                 weekSlots.forEachIndexed { idx, slot ->

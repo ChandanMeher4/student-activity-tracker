@@ -1,13 +1,11 @@
 package com.example.project.ui
 
-import android.app.AlertDialog
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -23,6 +21,7 @@ import com.example.project.model.AssignmentItem
 import com.example.project.model.AssignmentStatus
 import com.example.project.model.DashboardSnapshot
 import com.example.project.network.AiTutorService
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class PlannerFragment : Fragment() {
@@ -60,7 +59,7 @@ class PlannerFragment : Fragment() {
                 }
                 val banner = repository.updateAssignmentStatus(item, next)
                 if (banner.isNotBlank()) {
-                    Toast.makeText(requireContext(), banner, Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), banner, Toast.LENGTH_SHORT).show()
                 }
             },
             onAnalyzeAi = { item -> analyzeAssignmentWithAi(item) },
@@ -71,7 +70,7 @@ class PlannerFragment : Fragment() {
             onToggle = { item, checked ->
                 val banner = repository.toggleScheduleItem(item, checked)
                 if (banner.isNotBlank()) {
-                    Toast.makeText(requireContext(), banner, Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), banner, Toast.LENGTH_SHORT).show()
                 }
             },
             onDelete = { item -> repository.deleteScheduleItem(item.id) }
@@ -105,72 +104,72 @@ class PlannerFragment : Fragment() {
 
     private fun updateSubTabUi() {
         val ctx = requireContext()
+        val activeColor = ContextCompat.getColor(ctx, R.color.sf_text_primary)
+        val mutedColor = ContextCompat.getColor(ctx, R.color.sf_text_muted)
         if (showingAssignments) {
-            binding.tabAssignments.setBackgroundResource(R.drawable.bg_header)
-            binding.tabAssignments.setTextColor(ContextCompat.getColor(ctx, R.color.white))
+            binding.tabAssignments.setBackgroundResource(R.drawable.bg_segmented_active)
+            binding.tabAssignments.setTextColor(activeColor)
+            binding.tabAssignments.setTypeface(null, Typeface.BOLD)
             binding.tabSchedule.background = null
-            binding.tabSchedule.setTextColor(ContextCompat.getColor(ctx, R.color.sf_text_muted))
+            binding.tabSchedule.setTextColor(mutedColor)
+            binding.tabSchedule.setTypeface(null, Typeface.NORMAL)
             binding.rvPlanner.adapter = assignmentAdapter
             binding.btnAddPlannerItem.text = "+ Assignment"
         } else {
-            binding.tabSchedule.setBackgroundResource(R.drawable.bg_header)
-            binding.tabSchedule.setTextColor(ContextCompat.getColor(ctx, R.color.white))
+            binding.tabSchedule.setBackgroundResource(R.drawable.bg_segmented_active)
+            binding.tabSchedule.setTextColor(activeColor)
+            binding.tabSchedule.setTypeface(null, Typeface.BOLD)
             binding.tabAssignments.background = null
-            binding.tabAssignments.setTextColor(ContextCompat.getColor(ctx, R.color.sf_text_muted))
+            binding.tabAssignments.setTextColor(mutedColor)
+            binding.tabAssignments.setTypeface(null, Typeface.NORMAL)
             binding.rvPlanner.adapter = scheduleAdapter
-            binding.btnAddPlannerItem.text = "+ Schedule"
+            binding.btnAddPlannerItem.text = "+ Block"
         }
     }
 
     private fun analyzeAssignmentWithAi(item: AssignmentItem) {
         val snap = latestSnapshot ?: return
-        Toast.makeText(requireContext(), "Analyzing '${item.title}'...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), "Generating plan for '${item.title}'...", Toast.LENGTH_SHORT).show()
         viewLifecycleOwner.lifecycleScope.launch {
             val reply = AiTutorService.analyzeAssignment(snap, item)
-            repository.saveAssignmentAiPlan(item.id, "${reply.text}\n\n— ${reply.sourceLabel}")
+            repository.saveAssignmentAiPlan(item.id, reply.text)
             if (isAdded) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle("AI Plan: ${item.title}")
-                    .setMessage(reply.text)
-                    .setPositiveButton("Got it", null)
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(item.title)
+                    .setMessage(UiFormatters.formatAiText(reply.text))
+                    .setPositiveButton("Done", null)
                     .show()
             }
         }
     }
 
     private fun showAddAssignmentDialog() {
-        val container = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = (18 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad / 2, pad, 0)
-        }
-        val etTitle = EditText(requireContext()).apply {
-            hint = "Assignment title"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-        }
-        val etSubject = EditText(requireContext()).apply {
-            hint = "Subject (e.g., DSA, Full-Stack, DBMS)"
+        val ctx = requireContext()
+        val container = UiFormatters.createDialogContainer(ctx)
+        val etTitle = UiFormatters.createStyledField(ctx, "Assignment title")
+        val etSubject = UiFormatters.createStyledField(
+            ctx,
+            "Subject (e.g., DSA, Full-Stack, DBMS)",
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-        }
-        val etDue = EditText(requireContext()).apply {
-            hint = "Due date (e.g., Monday / 18 Dec)"
-        }
-        val etDesc = EditText(requireContext()).apply {
-            hint = "What does the assignment ask you to do?"
-            minLines = 2
-        }
+        )
+        val etDue = UiFormatters.createStyledField(ctx, "Due date (e.g., Monday / 18 Dec)")
+        val etDesc = UiFormatters.createStyledField(
+            ctx,
+            "Requirements or details",
+            singleLine = false
+        )
         container.addView(etTitle)
         container.addView(etSubject)
         container.addView(etDue)
         container.addView(etDesc)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Add Assignment")
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle("New Assignment")
             .setView(container)
             .setPositiveButton("Save") { _, _ ->
                 val title = etTitle.text.toString().trim()
                 if (title.isEmpty()) {
-                    Toast.makeText(requireContext(), "Please enter a title", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, "Please enter a title", Toast.LENGTH_SHORT).show()
                 } else {
                     repository.addAssignment(
                         title = title,
@@ -185,33 +184,27 @@ class PlannerFragment : Fragment() {
     }
 
     private fun showAddScheduleDialog() {
-        val container = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = (18 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad / 2, pad, 0)
-        }
-        val etTime = EditText(requireContext()).apply {
-            hint = "Time slot (e.g., 04:00 PM)"
-        }
-        val etTitle = EditText(requireContext()).apply {
-            hint = "Class or study block title"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-        }
-        val etTag = EditText(requireContext()).apply {
-            hint = "Subject / Tag (e.g., CP, Web Dev, OS)"
-        }
+        val ctx = requireContext()
+        val container = UiFormatters.createDialogContainer(ctx)
+        val etTime = UiFormatters.createStyledField(ctx, "Time (e.g., 04:00 PM)")
+        val etTitle = UiFormatters.createStyledField(ctx, "Class or study block title")
+        val etTag = UiFormatters.createStyledField(
+            ctx,
+            "Subject tag (e.g., CP, Web Dev, OS)",
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        )
         container.addView(etTime)
         container.addView(etTitle)
         container.addView(etTag)
 
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(ctx)
             .setTitle("Add Schedule Block")
             .setView(container)
             .setPositiveButton("Add") { _, _ ->
                 val time = etTime.text.toString().trim()
                 val title = etTitle.text.toString().trim()
                 if (time.isEmpty() || title.isEmpty()) {
-                    Toast.makeText(requireContext(), "Enter time and title", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, "Enter time and title", Toast.LENGTH_SHORT).show()
                 } else {
                     repository.addScheduleItem(time, title, etTag.text.toString())
                 }

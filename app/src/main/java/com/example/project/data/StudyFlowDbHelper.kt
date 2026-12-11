@@ -169,8 +169,8 @@ class StudyFlowDbHelper(context: Context) :
 
         val welcomeMsg = ContentValues().apply {
             put("is_user", 0)
-            put("content", "Hi! I'm your StudyFlow AI Tutor. Sync your LeetCode or CodeChef handle in Profile, or ask me anything—like how to raise your CP rating, plan a Full-Stack roadmap, or break down an assignment!")
-            put("source_label", "StudyFlow Guide")
+            put("content", "Welcome to StudyFlow Mentor. Link your LeetCode or CodeChef handle in Profile, or ask for a rating strategy, career roadmap, or assignment breakdown.")
+            put("source_label", "StudyFlow Mentor")
             put("timestamp", now)
         }
         db.insert(TABLE_CHAT, null, welcomeMsg)

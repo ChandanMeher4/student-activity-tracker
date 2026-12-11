@@ -1,5 +1,6 @@
 package com.example.project.ui
 
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -42,7 +43,7 @@ class AssignmentAdapter(
         fun bind(item: AssignmentItem) {
             val ctx = b.root.context
             b.tvAssignmentSubject.text = item.subject
-            b.tvAssignmentDue.text = "Due: ${item.dueDate}"
+            b.tvAssignmentDue.text = "Due ${item.dueDate}"
             b.tvAssignmentTitle.text = item.title
             b.tvAssignmentDescription.text =
                 item.description.ifBlank { "No description added." }
@@ -50,26 +51,26 @@ class AssignmentAdapter(
 
             when (item.status) {
                 AssignmentStatus.PENDING -> {
-                    b.btnCycleStatus.setBackgroundResource(R.drawable.bg_pill_streak)
-                    b.btnCycleStatus.setTextColor(ContextCompat.getColor(ctx, R.color.sf_streak_orange))
+                    b.btnCycleStatus.setBackgroundResource(R.drawable.bg_pill_warning)
+                    b.btnCycleStatus.setTextColor(ContextCompat.getColor(ctx, R.color.sf_warning))
                 }
                 AssignmentStatus.IN_PROGRESS -> {
                     b.btnCycleStatus.setBackgroundResource(R.drawable.bg_pill_xp)
                     b.btnCycleStatus.setTextColor(ContextCompat.getColor(ctx, R.color.sf_primary))
                 }
                 AssignmentStatus.SUBMITTED -> {
-                    b.btnCycleStatus.setBackgroundResource(R.drawable.bg_pill_freeze)
+                    b.btnCycleStatus.setBackgroundResource(R.drawable.bg_pill_success)
                     b.btnCycleStatus.setTextColor(ContextCompat.getColor(ctx, R.color.sf_success))
                 }
             }
 
             if (item.aiPlan.isNotBlank()) {
-                b.tvAssignmentAiPlan.visibility = View.VISIBLE
-                b.tvAssignmentAiPlan.text = "AI Action Plan:\n${item.aiPlan}"
-                b.btnAnalyzeAssignment.text = "🤖 Re-Analyze"
+                b.layoutAssignmentAiPlan.visibility = View.VISIBLE
+                b.tvAssignmentAiPlan.text = UiFormatters.formatAiText(item.aiPlan)
+                b.tvAnalyzeBtnLabel.text = "Re-analyze"
             } else {
-                b.tvAssignmentAiPlan.visibility = View.GONE
-                b.btnAnalyzeAssignment.text = "🤖 Analyze with AI"
+                b.layoutAssignmentAiPlan.visibility = View.GONE
+                b.tvAnalyzeBtnLabel.text = "Analyze Plan"
             }
 
             b.btnCycleStatus.setOnClickListener { onCycleStatus(item) }
@@ -106,10 +107,22 @@ class ScheduleAdapter(
 
     inner class Holder(private val b: ItemScheduleBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(item: ScheduleItem) {
+            val ctx = b.root.context
             b.cbScheduleDone.setOnCheckedChangeListener(null)
             b.cbScheduleDone.isChecked = item.isCompleted
             b.tvScheduleTime.text = "${item.timeSlot}  •  ${item.tag}"
             b.tvScheduleTitle.text = item.title
+            b.tvScheduleTitle.setTextColor(
+                ContextCompat.getColor(
+                    ctx,
+                    if (item.isCompleted) R.color.sf_text_muted else R.color.sf_text_primary
+                )
+            )
+            b.tvScheduleTitle.paintFlags = if (item.isCompleted) {
+                b.tvScheduleTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            } else {
+                b.tvScheduleTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+            }
 
             b.cbScheduleDone.setOnCheckedChangeListener { _, checked ->
                 onToggle(item, checked)

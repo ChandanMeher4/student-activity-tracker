@@ -1,19 +1,23 @@
 package com.example.project.ui
 
-import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +29,7 @@ import com.example.project.databinding.FragmentProfileBinding
 import com.example.project.model.DashboardSnapshot
 import com.example.project.network.CompetitiveProfileService
 import com.example.project.widget.StreakWidgetProvider
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
@@ -76,81 +81,136 @@ class ProfileFragment : Fragment() {
         val p = snap.profile
         val lvl = snap.levelInfo
 
+        binding.tvAvatarInitials.text = UiFormatters.initialsFor(p.name)
         binding.tvProfileName.text = p.name
-        binding.tvProfileGoal.text = "Goal: ${p.targetGoal} • Daily Target: ${p.dailyXpGoal} XP"
+        binding.tvProfileGoal.text = "${p.targetGoal} • ${p.dailyXpGoal} XP daily target"
         binding.tvLevelTitle.text =
-            "Level ${lvl.level} • ${lvl.rankTitle} (${lvl.xpIntoLevel}/${lvl.xpForNextLevel} XP)"
+            "Level ${lvl.level} • ${lvl.rankTitle} (${lvl.xpIntoLevel} / ${lvl.xpForNextLevel} XP)"
         binding.pbLevel.progress = lvl.progressPercent
 
-        binding.tvStreakStats.text =
-            "🔥 Current: ${p.currentStreak}d  •  Best: ${p.longestStreak}d\n❄️ Streak Freezes: ${p.streakFreezes}  •  💎 Gems: ${p.gems}"
+        binding.tvMetricStreak.text = "${p.currentStreak}d"
+        binding.tvMetricBest.text = "Best ${p.longestStreak}d"
+        binding.tvMetricFreezes.text = p.streakFreezes.toString()
+        binding.tvMetricPoints.text = p.gems.toString()
 
         if (binding.etLeetcodeHandle.text.isNullOrBlank() && p.leetcodeHandle.isNotBlank()) {
             binding.etLeetcodeHandle.setText(p.leetcodeHandle)
         }
         binding.tvLeetcodeStats.text = if (p.leetcodeSolved > 0 || p.leetcodeRating > 0) {
             buildString {
-                append("Handle: @${p.leetcodeHandle.ifBlank { "manual" }}")
-                append(" • Rating: ${if (p.leetcodeRating > 0) p.leetcodeRating else "Unrated"}")
-                append("\nSolved: ${p.leetcodeSolved} (Easy ${p.leetcodeEasy} • Med ${p.leetcodeMedium} • Hard ${p.leetcodeHard})")
+                append("@${p.leetcodeHandle.ifBlank { "manual" }}")
+                append("  •  Rating: ${if (p.leetcodeRating > 0) p.leetcodeRating else "Unrated"}")
+                append("\nSolved: ${p.leetcodeSolved} (Easy ${p.leetcodeEasy} / Med ${p.leetcodeMedium} / Hard ${p.leetcodeHard})")
                 if (p.leetcodeTopTags.isNotBlank()) {
-                    append("\nTop Tags: ${p.leetcodeTopTags}")
+                    append("\nTop tags: ${p.leetcodeTopTags}")
                 }
             }
         } else {
-            "Not synced yet. Enter handle or tap Manual Edit."
+            "Not linked yet. Sync by handle or enter stats manually."
         }
 
         if (binding.etCodechefHandle.text.isNullOrBlank() && p.codechefHandle.isNotBlank()) {
             binding.etCodechefHandle.setText(p.codechefHandle)
         }
         binding.tvCodechefStats.text = if (p.codechefRating > 0 || p.codechefSolved > 0) {
-            "Handle: @${p.codechefHandle.ifBlank { "manual" }} • ${p.codechefStars.ifBlank { CompetitiveProfileService.starsForRating(p.codechefRating) }}\nRating: ${p.codechefRating} (Max: ${p.codechefHighestRating}) • Solved: ${p.codechefSolved}"
+            "@${p.codechefHandle.ifBlank { "manual" }}  •  ${p.codechefStars.ifBlank { CompetitiveProfileService.starsForRating(p.codechefRating) }}\nRating: ${p.codechefRating} (Peak ${p.codechefHighestRating})  •  Solved: ${p.codechefSolved}"
         } else {
-            "Not synced yet. Enter handle or tap Manual Edit."
+            "Not linked yet. Sync by handle or enter stats manually."
         }
 
+        renderBadges(snap)
+    }
+
+    private fun renderBadges(snap: DashboardSnapshot) {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
         binding.badgesContainer.removeAllViews()
+
         snap.badges.forEach { badge ->
-            val card = LinearLayout(requireContext()).apply {
+            val card = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
                 setBackgroundResource(R.drawable.bg_card)
-                alpha = if (badge.isUnlocked) 1f else 0.55f
-                val pad = (12 * resources.displayMetrics.density).toInt()
+                alpha = if (badge.isUnlocked) 1f else 0.65f
+                val pad = (13 * dp).toInt()
                 setPadding(pad, pad, pad, pad)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    bottomMargin = (8 * resources.displayMetrics.density).toInt()
+                    bottomMargin = (10 * dp).toInt()
                 }
             }
-            val tvIcon = TextView(requireContext()).apply {
-                text = badge.definition.emoji
-                textSize = 22f
-                setPadding(0, 0, 18, 0)
+
+            val iconBadge = FrameLayout(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams((38 * dp).toInt(), (38 * dp).toInt())
+                setBackgroundResource(if (badge.isUnlocked) R.drawable.bg_icon_badge else R.drawable.bg_plan_inset)
             }
-            val textBox = LinearLayout(requireContext()).apply {
+            val iconView = ImageView(ctx).apply {
+                layoutParams = FrameLayout.LayoutParams((18 * dp).toInt(), (18 * dp).toInt(), Gravity.CENTER)
+                setImageResource(iconForBadge(badge.definition.id))
+                ImageViewCompat.setImageTintList(
+                    this,
+                    ColorStateList.valueOf(
+                        ContextCompat.getColor(
+                            ctx,
+                            if (badge.isUnlocked) R.color.sf_primary else R.color.sf_text_muted
+                        )
+                    )
+                )
+            }
+            iconBadge.addView(iconView)
+
+            val textBox = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (12 * dp).toInt()
+                    marginEnd = (8 * dp).toInt()
+                }
             }
-            val tvTitle = TextView(requireContext()).apply {
-                text = if (badge.isUnlocked) "${badge.definition.title} ✓" else "${badge.definition.title} (Locked)"
+            val tvTitle = TextView(ctx).apply {
+                text = badge.definition.title
                 textSize = 14f
-                setTextColor(ContextCompat.getColor(context, R.color.sf_text_primary))
-                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(ctx, R.color.sf_text_primary))
+                setTypeface(null, Typeface.BOLD)
             }
-            val tvDesc = TextView(requireContext()).apply {
+            val tvDesc = TextView(ctx).apply {
                 text = badge.definition.description
                 textSize = 12f
-                setTextColor(ContextCompat.getColor(context, R.color.sf_text_muted))
+                setTextColor(ContextCompat.getColor(ctx, R.color.sf_text_muted))
             }
             textBox.addView(tvTitle)
             textBox.addView(tvDesc)
-            card.addView(tvIcon)
+
+            val statusPill = TextView(ctx).apply {
+                text = if (badge.isUnlocked) "Unlocked" else "Locked"
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setPadding((9 * dp).toInt(), (4 * dp).toInt(), (9 * dp).toInt(), (4 * dp).toInt())
+                if (badge.isUnlocked) {
+                    setBackgroundResource(R.drawable.bg_pill_success)
+                    setTextColor(ContextCompat.getColor(ctx, R.color.sf_success))
+                } else {
+                    setBackgroundResource(R.drawable.bg_plan_inset)
+                    setTextColor(ContextCompat.getColor(ctx, R.color.sf_text_muted))
+                }
+            }
+
+            card.addView(iconBadge)
             card.addView(textBox)
+            card.addView(statusPill)
             binding.badgesContainer.addView(card)
         }
+    }
+
+    private fun iconForBadge(id: String): Int = when (id) {
+        "first_spark" -> R.drawable.ic_nav_tutor
+        "streak_3", "streak_7" -> R.drawable.ic_flame
+        "xp_100", "xp_500" -> R.drawable.ic_award
+        "assignment_pro" -> R.drawable.ic_nav_planner
+        "cp_connected" -> R.drawable.ic_code
+        "deep_focus" -> R.drawable.ic_clock
+        else -> R.drawable.ic_award
     }
 
     private fun syncLeetCode() {
@@ -173,7 +233,7 @@ class ProfileFragment : Fragment() {
                     hard = stats.solvedHard,
                     topTags = stats.topTags
                 )
-                Toast.makeText(requireContext(), "Synced LeetCode @${stats.handle}!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Synced @${stats.handle}", Toast.LENGTH_SHORT).show()
             }.onFailure { err ->
                 Toast.makeText(requireContext(), err.message ?: "LeetCode sync failed", Toast.LENGTH_LONG).show()
             }
@@ -202,7 +262,7 @@ class ProfileFragment : Fragment() {
                     highestRating = stats.highestRating,
                     solved = stats.solvedTotal
                 )
-                Toast.makeText(requireContext(), "Synced CodeChef @${stats.handle}!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Synced @${stats.handle}", Toast.LENGTH_SHORT).show()
             }.onFailure { err ->
                 Toast.makeText(requireContext(), err.message ?: "CodeChef sync failed", Toast.LENGTH_LONG).show()
             }
@@ -215,35 +275,29 @@ class ProfileFragment : Fragment() {
 
     private fun showEditProfileDialog() {
         val p = latestSnapshot?.profile ?: return
-        val container = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = (18 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad / 2, pad, 0)
-        }
-        val etName = EditText(requireContext()).apply {
-            hint = "Your Name"
-            setText(p.name)
-        }
-        val etGoal = EditText(requireContext()).apply {
-            hint = "Target Goal (e.g., Full-Stack Developer)"
-            setText(p.targetGoal)
-        }
-        val etDailyXp = EditText(requireContext()).apply {
-            hint = "Daily XP Goal (e.g., 50)"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            setText(p.dailyXpGoal.toString())
-        }
-        val etGeminiKey = EditText(requireContext()).apply {
-            hint = "Optional Gemini API Key (for live AI)"
-            setText(p.customGeminiKey)
-        }
+        val ctx = requireContext()
+        val container = UiFormatters.createDialogContainer(ctx)
+        val etName = UiFormatters.createStyledField(ctx, "Your Name", p.name)
+        val etGoal = UiFormatters.createStyledField(ctx, "Target Goal (e.g., Full-Stack Developer)", p.targetGoal)
+        val etDailyXp = UiFormatters.createStyledField(
+            ctx,
+            "Daily XP Goal (e.g., 50)",
+            p.dailyXpGoal.toString(),
+            InputType.TYPE_CLASS_NUMBER
+        )
+        val etGeminiKey = UiFormatters.createStyledField(
+            ctx,
+            "Optional Gemini API Key override",
+            p.customGeminiKey,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        )
         container.addView(etName)
         container.addView(etGoal)
         container.addView(etDailyXp)
         container.addView(etGeminiKey)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Edit Profile & AI Key")
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle("Edit Profile & Goal")
             .setView(container)
             .setPositiveButton("Save") { _, _ ->
                 repository.updateProfileDetails(
@@ -259,43 +313,45 @@ class ProfileFragment : Fragment() {
 
     private fun showManualLeetCodeDialog() {
         val p = latestSnapshot?.profile ?: return
-        val container = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = (18 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad / 2, pad, 0)
-        }
-        val etHandle = EditText(requireContext()).apply {
-            hint = "LeetCode username"
-            setText(binding.etLeetcodeHandle.text.toString().ifBlank { p.leetcodeHandle })
-        }
-        val etRating = EditText(requireContext()).apply {
-            hint = "Contest Rating (e.g., 1620)"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            if (p.leetcodeRating > 0) setText(p.leetcodeRating.toString())
-        }
-        val etEasy = EditText(requireContext()).apply {
-            hint = "Easy solved"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            if (p.leetcodeEasy > 0) setText(p.leetcodeEasy.toString())
-        }
-        val etMed = EditText(requireContext()).apply {
-            hint = "Medium solved"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            if (p.leetcodeMedium > 0) setText(p.leetcodeMedium.toString())
-        }
-        val etHard = EditText(requireContext()).apply {
-            hint = "Hard solved"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            if (p.leetcodeHard > 0) setText(p.leetcodeHard.toString())
-        }
+        val ctx = requireContext()
+        val container = UiFormatters.createDialogContainer(ctx)
+        val etHandle = UiFormatters.createStyledField(
+            ctx,
+            "LeetCode username",
+            binding.etLeetcodeHandle.text.toString().ifBlank { p.leetcodeHandle }
+        )
+        val etRating = UiFormatters.createStyledField(
+            ctx,
+            "Contest Rating (e.g., 1620)",
+            if (p.leetcodeRating > 0) p.leetcodeRating.toString() else "",
+            InputType.TYPE_CLASS_NUMBER
+        )
+        val etEasy = UiFormatters.createStyledField(
+            ctx,
+            "Easy solved",
+            if (p.leetcodeEasy > 0) p.leetcodeEasy.toString() else "",
+            InputType.TYPE_CLASS_NUMBER
+        )
+        val etMed = UiFormatters.createStyledField(
+            ctx,
+            "Medium solved",
+            if (p.leetcodeMedium > 0) p.leetcodeMedium.toString() else "",
+            InputType.TYPE_CLASS_NUMBER
+        )
+        val etHard = UiFormatters.createStyledField(
+            ctx,
+            "Hard solved",
+            if (p.leetcodeHard > 0) p.leetcodeHard.toString() else "",
+            InputType.TYPE_CLASS_NUMBER
+        )
         container.addView(etHandle)
         container.addView(etRating)
         container.addView(etEasy)
         container.addView(etMed)
         container.addView(etHard)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Manual LeetCode Stats")
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle("LeetCode Stats")
             .setView(container)
             .setPositiveButton("Save") { _, _ ->
                 val e = etEasy.text.toString().toIntOrNull() ?: 0
@@ -317,31 +373,31 @@ class ProfileFragment : Fragment() {
 
     private fun showManualCodeChefDialog() {
         val p = latestSnapshot?.profile ?: return
-        val container = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = (18 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad / 2, pad, 0)
-        }
-        val etHandle = EditText(requireContext()).apply {
-            hint = "CodeChef username"
-            setText(binding.etCodechefHandle.text.toString().ifBlank { p.codechefHandle })
-        }
-        val etRating = EditText(requireContext()).apply {
-            hint = "Current Rating (e.g., 1540)"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            if (p.codechefRating > 0) setText(p.codechefRating.toString())
-        }
-        val etSolved = EditText(requireContext()).apply {
-            hint = "Total problems solved"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            if (p.codechefSolved > 0) setText(p.codechefSolved.toString())
-        }
+        val ctx = requireContext()
+        val container = UiFormatters.createDialogContainer(ctx)
+        val etHandle = UiFormatters.createStyledField(
+            ctx,
+            "CodeChef username",
+            binding.etCodechefHandle.text.toString().ifBlank { p.codechefHandle }
+        )
+        val etRating = UiFormatters.createStyledField(
+            ctx,
+            "Current Rating (e.g., 1540)",
+            if (p.codechefRating > 0) p.codechefRating.toString() else "",
+            InputType.TYPE_CLASS_NUMBER
+        )
+        val etSolved = UiFormatters.createStyledField(
+            ctx,
+            "Total problems solved",
+            if (p.codechefSolved > 0) p.codechefSolved.toString() else "",
+            InputType.TYPE_CLASS_NUMBER
+        )
         container.addView(etHandle)
         container.addView(etRating)
         container.addView(etSolved)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Manual CodeChef Stats")
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle("CodeChef Stats")
             .setView(container)
             .setPositiveButton("Save") { _, _ ->
                 val rating = etRating.text.toString().toIntOrNull() ?: 0
@@ -369,7 +425,7 @@ class ProfileFragment : Fragment() {
         }
         Toast.makeText(
             ctx,
-            "Long-press your Home Screen → Widgets → StudyFlow to place the Streak Widget!",
+            "Long-press your Home Screen -> Widgets -> StudyFlow to place the Streak Widget.",
             Toast.LENGTH_LONG
         ).show()
     }

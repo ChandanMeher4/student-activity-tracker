@@ -1,14 +1,19 @@
 package com.example.project
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import com.example.project.databinding.ActivityMainBinding
 import com.example.project.ui.HomeFragment
@@ -87,20 +92,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateBottomNavStyles(active: Tab) {
-        val tabs = listOf(
-            binding.navHome to (active == Tab.HOME),
-            binding.navPlanner to (active == Tab.PLANNER),
-            binding.navTutor to (active == Tab.TUTOR),
-            binding.navProfile to (active == Tab.PROFILE)
+        data class NavSlot(
+            val tab: Tab,
+            val pill: FrameLayout,
+            val icon: ImageView,
+            val label: TextView
         )
-        tabs.forEach { (view, isSelected) ->
-            view.setTextColor(
-                ContextCompat.getColor(
-                    this,
-                    if (isSelected) R.color.sf_primary else R.color.sf_text_muted
-                )
-            )
-            view.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
+
+        val slots = listOf(
+            NavSlot(Tab.HOME, binding.navHomePill, binding.navHomeIcon, binding.navHomeLabel),
+            NavSlot(Tab.PLANNER, binding.navPlannerPill, binding.navPlannerIcon, binding.navPlannerLabel),
+            NavSlot(Tab.TUTOR, binding.navTutorPill, binding.navTutorIcon, binding.navTutorLabel),
+            NavSlot(Tab.PROFILE, binding.navProfilePill, binding.navProfileIcon, binding.navProfileLabel)
+        )
+
+        val activeColor = ContextCompat.getColor(this, R.color.sf_primary)
+        val mutedColor = ContextCompat.getColor(this, R.color.sf_text_muted)
+
+        slots.forEach { slot ->
+            val selected = slot.tab == active
+            if (selected) {
+                slot.pill.setBackgroundResource(R.drawable.bg_nav_active_pill)
+            } else {
+                slot.pill.background = null
+            }
+            val color = if (selected) activeColor else mutedColor
+            ImageViewCompat.setImageTintList(slot.icon, ColorStateList.valueOf(color))
+            slot.label.setTextColor(color)
+            slot.label.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
     }
 
