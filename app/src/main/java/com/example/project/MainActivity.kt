@@ -1,181 +1,97 @@
-
 package com.example.project
 
+import android.graphics.Typeface
 import android.os.Bundle
-import android.graphics.Color
-import android.content.res.ColorStateList
-import android.widget.*
-import android.view.View
-import android.view.ViewGroup
-import android.view.Gravity
-import android.text.InputType
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AlertDialog
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.fragment.app.Fragment
+import com.example.project.databinding.ActivityMainBinding
+import com.example.project.ui.HomeFragment
+import com.example.project.ui.PlannerFragment
+import com.example.project.ui.ProfileFragment
+import com.example.project.ui.TutorFragment
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var tasksContainer: LinearLayout
-    private lateinit var tvCompletedCount: TextView
-    private lateinit var tvTotalCount: TextView
-    private lateinit var progressBar: ProgressBar
+    enum class Tab { HOME, PLANNER, TUTOR, PROFILE }
+
+    private lateinit var binding: ActivityMainBinding
+    private var currentTab: Tab = Tab.HOME
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        tasksContainer = findViewById(R.id.tasksContainer)
-        tvCompletedCount = findViewById(R.id.tvCompletedCount)
-        tvTotalCount = findViewById(R.id.tvTotalCount)
-        progressBar = findViewById(R.id.progressBar)
-
-        // Display current date
-        val dateFormat = SimpleDateFormat(
-            "EEEE, dd MMMM yyyy",
-            Locale.getDefault()
-        )
-
-        findViewById<TextView>(R.id.tvDate).text =
-            dateFormat.format(Date()).uppercase(Locale.getDefault())
-
-        // Update progress when a task is checked
-        for (i in 0 until tasksContainer.childCount) {
-            val child = tasksContainer.getChildAt(i)
-
-            if (child is CheckBox) {
-                child.setOnCheckedChangeListener { _, _ ->
-                    updateProgress()
-                }
-            }
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
         }
 
-        updateProgress()
-
-        // Add Task button
-        findViewById<TextView>(R.id.btnAddTask).setOnClickListener {
-            showAddTaskDialog()
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
         }
 
-        // Bottom navigation
-        findViewById<TextView>(R.id.navHome).setOnClickListener {
-            Toast.makeText(this, "Home", Toast.LENGTH_SHORT).show()
-        }
+        binding.navHome.setOnClickListener { switchTab(Tab.HOME) }
+        binding.navPlanner.setOnClickListener { switchTab(Tab.PLANNER) }
+        binding.navTutor.setOnClickListener { switchTab(Tab.TUTOR) }
+        binding.navProfile.setOnClickListener { switchTab(Tab.PROFILE) }
 
-        findViewById<TextView>(R.id.navSchedule).setOnClickListener {
-            Toast.makeText(this, "Your study schedule", Toast.LENGTH_SHORT).show()
-        }
-
-        findViewById<TextView>(R.id.navTasks).setOnClickListener {
-            Toast.makeText(this, "Your tasks are below", Toast.LENGTH_SHORT).show()
-        }
-
-        findViewById<TextView>(R.id.navProfile).setOnClickListener {
-            Toast.makeText(this, "Student Profile", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    // Add new task popup
-    private fun showAddTaskDialog() {
-
-        val input = EditText(this)
-
-        input.hint = "Enter your task"
-        input.inputType = InputType.TYPE_CLASS_TEXT
-        input.setSingleLine(true)
-
-        val padding = (16 * resources.displayMetrics.density).toInt()
-        input.setPadding(padding, padding, padding, padding)
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Add New Task")
-            .setMessage("What do you need to study?")
-            .setView(input)
-            .setPositiveButton("Add") { _, _ ->
-
-                val taskName = input.text.toString().trim()
-
-                if (taskName.isNotEmpty()) {
-                    addTask(taskName)
-                } else {
-                    Toast.makeText(
-                        this,
-                        "Please enter a task name",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-            .setNegativeButton("Cancel", null)
-            .create()
-
-        dialog.show()
-    }
-
-    // Create a new checkbox
-    private fun addTask(taskName: String) {
-
-        val checkBox = CheckBox(this)
-
-        checkBox.text = taskName
-        checkBox.textSize = 14f
-        checkBox.setTextColor(Color.parseColor("#35334B"))
-        checkBox.buttonTintList = ColorStateList.valueOf(
-            Color.parseColor("#7567E8")
-        )
-
-        val padding = (8 * resources.displayMetrics.density).toInt()
-        checkBox.setPadding(padding, padding, padding, padding)
-
-        checkBox.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-
-        checkBox.setOnCheckedChangeListener { _, _ ->
-            updateProgress()
-        }
-
-        tasksContainer.addView(checkBox)
-
-        updateProgress()
-
-        Toast.makeText(
-            this,
-            "Task added successfully!",
-            Toast.LENGTH_SHORT
-        ).show()
-    }
-
-    // Calculate completed tasks and progress
-    private fun updateProgress() {
-
-        var completed = 0
-        var total = 0
-
-        for (i in 0 until tasksContainer.childCount) {
-
-            val child = tasksContainer.getChildAt(i)
-
-            if (child is CheckBox) {
-
-                total++
-
-                if (child.isChecked) {
-                    completed++
-                }
-            }
-        }
-
-        tvCompletedCount.text = completed.toString()
-        tvTotalCount.text = total.toString()
-
-        val percentage = if (total > 0) {
-            (completed * 100) / total
+        if (savedInstanceState == null) {
+            switchTab(Tab.HOME)
         } else {
-            0
+            currentTab = Tab.entries.getOrElse(savedInstanceState.getInt(KEY_TAB, 0)) { Tab.HOME }
+            updateBottomNavStyles(currentTab)
         }
+    }
 
-        progressBar.progress = percentage
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_TAB, currentTab.ordinal)
+    }
+
+    fun switchTab(tab: Tab) {
+        currentTab = tab
+        val fragment: Fragment = when (tab) {
+            Tab.HOME -> HomeFragment()
+            Tab.PLANNER -> PlannerFragment()
+            Tab.TUTOR -> TutorFragment()
+            Tab.PROFILE -> ProfileFragment()
+        }
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment)
+            .commit()
+        updateBottomNavStyles(tab)
+    }
+
+    private fun updateBottomNavStyles(active: Tab) {
+        val tabs = listOf(
+            binding.navHome to (active == Tab.HOME),
+            binding.navPlanner to (active == Tab.PLANNER),
+            binding.navTutor to (active == Tab.TUTOR),
+            binding.navProfile to (active == Tab.PROFILE)
+        )
+        tabs.forEach { (view, isSelected) ->
+            view.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (isSelected) R.color.sf_primary else R.color.sf_text_muted
+                )
+            )
+            view.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
+        }
+    }
+
+    companion object {
+        private const val KEY_TAB = "active_tab"
     }
 }

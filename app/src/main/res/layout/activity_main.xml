@@ -1,358 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F7F7FC">
+    android:background="@color/sf_background"
+    android:orientation="vertical">
 
-    <ScrollView
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <!-- Greeting -->
-            <TextView
-                android:id="@+id/tvDate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="YOUR STUDY SPACE"
-                android:textColor="#85849A"
-                android:textSize="12sp"
-                android:letterSpacing="0.08"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Hello, Student! 👋"
-                android:textColor="#24233A"
-                android:textSize="27sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Ready to make today productive?"
-                android:textColor="#85849A"
-                android:textSize="14sp"/>
-
-            <!-- Progress Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_header"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="YOUR DAILY PROGRESS"
-                    android:textColor="#E9E5FF"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvCompletedCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="1"
-                        android:textColor="#FFFFFF"
-                        android:textSize="38sp"
-                        android:textStyle="bold"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="  /  "
-                        android:textColor="#E9E5FF"
-                        android:textSize="25sp"/>
-
-                    <TextView
-                        android:id="@+id/tvTotalCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="4"
-                        android:textColor="#FFFFFF"
-                        android:textSize="25sp"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="tasks completed"
-                        android:textColor="#F0EDFF"
-                        android:textSize="13sp"/>
-                </LinearLayout>
-
-                <ProgressBar
-                    android:id="@+id/progressBar"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="9dp"
-                    android:layout_marginTop="15dp"
-                    android:max="100"
-                    android:progress="25"
-                    android:progressTint="#FFFFFF"
-                    android:progressBackgroundTint="#8074D8"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Keep going! You're doing great ✨"
-                    android:textColor="#FFFFFF"
-                    android:textSize="13sp"/>
-
-            </LinearLayout>
-
-            <!-- Quick Statistics -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="90dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📚"
-                        android:textSize="22sp"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="4 Subjects"
-                        android:textColor="#333247"
-                        android:textStyle="bold"
-                        android:textSize="13sp"/>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="12dp"
-                    android:layout_height="1dp"/>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="90dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_card"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="⏰"
-                        android:textSize="22sp"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="2h 30m"
-                        android:textColor="#333247"
-                        android:textStyle="bold"
-                        android:textSize="13sp"/>
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <!-- Schedule Heading -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="25dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Today's Schedule"
-                    android:textColor="#24233A"
-                    android:textSize="19sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="View all"
-                    android:textColor="#7567E8"
-                    android:textSize="13sp"/>
-            </LinearLayout>
-
-            <!-- Schedule Items -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="09:00 AM  •  Data Structures"
-                    android:textColor="#35334B"
-                    android:textSize="14sp"
-                    android:textStyle="bold"/>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="#EEEEF5"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="11:00 AM  •  Database Management"
-                    android:textColor="#35334B"
-                    android:textSize="14sp"
-                    android:textStyle="bold"/>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="#EEEEF5"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="02:00 PM  •  Operating Systems"
-                    android:textColor="#35334B"
-                    android:textSize="14sp"
-                    android:textStyle="bold"/>
-
-            </LinearLayout>
-
-            <!-- Tasks Heading -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="25dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="My Tasks"
-                    android:textColor="#24233A"
-                    android:textSize="19sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:id="@+id/btnAddTask"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_header"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="15dp"
-                    android:paddingVertical="9dp"
-                    android:text="+ Add Task"
-                    android:textColor="#FFFFFF"
-                    android:textSize="13sp"
-                    android:textStyle="bold"/>
-
-            </LinearLayout>
-
-            <!-- Dynamic Tasks Container -->
-            <LinearLayout
-                android:id="@+id/tasksContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <CheckBox
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="#7567E8"
-                    android:checked="true"
-                    android:padding="8dp"
-                    android:text="Complete DSA assignment"
-                    android:textColor="#35334B"
-                    android:textSize="14sp"/>
-
-                <CheckBox
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="#7567E8"
-                    android:padding="8dp"
-                    android:text="Revise DBMS Unit 2"
-                    android:textColor="#35334B"
-                    android:textSize="14sp"/>
-
-                <CheckBox
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="#7567E8"
-                    android:padding="8dp"
-                    android:text="Practice Kotlin basics"
-                    android:textColor="#35334B"
-                    android:textSize="14sp"/>
-
-                <CheckBox
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="#7567E8"
-                    android:padding="8dp"
-                    android:text="Prepare for OS quiz"
-                    android:textColor="#35334B"
-                    android:textSize="14sp"/>
-
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="20dp"/>
-
-        </LinearLayout>
-    </ScrollView>
+        android:layout_weight="1" />
 
     <!-- Bottom Navigation -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="65dp"
-        android:background="#FFFFFF"
-        android:gravity="center"
+        android:layout_height="66dp"
+        android:background="@color/sf_surface"
         android:elevation="8dp"
+        android:gravity="center"
         android:orientation="horizontal">
 
         <TextView
@@ -360,41 +25,49 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
             android:gravity="center"
+            android:lineSpacingExtra="2dp"
             android:text="⌂\nHome"
-            android:textColor="#7567E8"
-            android:textSize="13sp"
-            android:textStyle="bold"/>
+            android:textColor="@color/sf_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/navSchedule"
+            android:id="@+id/navPlanner"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
             android:gravity="center"
-            android:text="▦\nSchedule"
-            android:textColor="#85849A"
-            android:textSize="13sp"/>
+            android:lineSpacingExtra="2dp"
+            android:text="▦\nPlanner"
+            android:textColor="@color/sf_text_muted"
+            android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/navTasks"
+            android:id="@+id/navTutor"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
             android:gravity="center"
-            android:text="✓\nTasks"
-            android:textColor="#85849A"
-            android:textSize="13sp"/>
+            android:lineSpacingExtra="2dp"
+            android:text="✦\nAI Tutor"
+            android:textColor="@color/sf_text_muted"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/navProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
             android:gravity="center"
+            android:lineSpacingExtra="2dp"
             android:text="●\nProfile"
-            android:textColor="#85849A"
-            android:textSize="13sp"/>
+            android:textColor="@color/sf_text_muted"
+            android:textSize="12sp" />
 
     </LinearLayout>
 
