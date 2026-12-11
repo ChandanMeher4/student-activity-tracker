@@ -3,6 +3,8 @@ package com.example.project.gamification
 import com.example.project.model.BadgeDefinition
 import com.example.project.model.LevelInfo
 import com.example.project.model.StudentProfile
+import com.example.project.model.WeekDaySlot
+import com.example.project.model.WeekDayStatus
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -249,5 +251,49 @@ object GamificationEngine {
         } catch (_: Exception) {
             Int.MAX_VALUE
         }
+    }
+
+    fun weekDaySlots(activeDateKeys: Set<String>, todayDateKey: String): List<WeekDaySlot> {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+        val todayCal = Calendar.getInstance().apply {
+            firstDayOfWeek = Calendar.MONDAY
+            val parsed = runCatching { fmt.parse(todayDateKey) }.getOrNull()
+            if (parsed != null) time = parsed
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+
+        val mondayCal = (todayCal.clone() as Calendar).apply {
+            val dayOfWeek = get(Calendar.DAY_OF_WEEK)
+            val offsetFromMonday = when (dayOfWeek) {
+                Calendar.MONDAY -> 0
+                Calendar.TUESDAY -> 1
+                Calendar.WEDNESDAY -> 2
+                Calendar.THURSDAY -> 3
+                Calendar.FRIDAY -> 4
+                Calendar.SATURDAY -> 5
+                Calendar.SUNDAY -> 6
+                else -> 0
+            }
+            add(Calendar.DAY_OF_YEAR, -offsetFromMonday)
+        }
+
+        val labels = listOf("M", "T", "W", "T", "F", "S", "S")
+        val slots = mutableListOf<WeekDaySlot>()
+        for (i in 0 until 7) {
+            val dayCal = (mondayCal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, i) }
+            val key = fmt.format(dayCal.time)
+            val cmp = key.compareTo(todayDateKey)
+            val status = when {
+                key in activeDateKeys -> WeekDayStatus.DONE
+                cmp == 0 -> WeekDayStatus.TODAY_PENDING
+                cmp < 0 -> WeekDayStatus.MISSED
+                else -> WeekDayStatus.UPCOMING
+            }
+            slots += WeekDaySlot(shortLabel = labels[i], dateKey = key, status = status)
+        }
+        return slots
     }
 }

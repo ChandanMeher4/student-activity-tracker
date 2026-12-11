@@ -342,6 +342,20 @@ class StudyFlowDbHelper(context: Context) :
         return writableDatabase.insert(TABLE_ACTIVITIES, null, cv)
     }
 
+    fun getDistinctActivityDateKeys(): Set<String> {
+        val dates = mutableSetOf<String>()
+        readableDatabase.rawQuery(
+            "SELECT DISTINCT date_key FROM $TABLE_ACTIVITIES",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                val key = c.getString(0)
+                if (!key.isNullOrBlank()) dates += key
+            }
+        }
+        return dates
+    }
+
     // ---- Chat ----
     fun getAllChatMessages(): List<ChatMessage> {
         val list = mutableListOf<ChatMessage>()

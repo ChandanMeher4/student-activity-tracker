@@ -1,5 +1,6 @@
 package com.example.project
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -47,11 +48,23 @@ class MainActivity : AppCompatActivity() {
         binding.navProfile.setOnClickListener { switchTab(Tab.PROFILE) }
 
         if (savedInstanceState == null) {
-            switchTab(Tab.HOME)
+            val initialTab = parseStartTab(intent) ?: Tab.HOME
+            switchTab(initialTab)
         } else {
             currentTab = Tab.entries.getOrElse(savedInstanceState.getInt(KEY_TAB, 0)) { Tab.HOME }
             updateBottomNavStyles(currentTab)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        parseStartTab(intent)?.let { switchTab(it) }
+    }
+
+    private fun parseStartTab(intent: Intent?): Tab? {
+        val raw = intent?.getStringExtra(EXTRA_START_TAB) ?: return null
+        return Tab.entries.firstOrNull { it.name == raw }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -92,6 +105,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_START_TAB = "start_tab"
         private const val KEY_TAB = "active_tab"
     }
 }

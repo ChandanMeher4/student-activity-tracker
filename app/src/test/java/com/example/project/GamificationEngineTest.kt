@@ -2,6 +2,7 @@ package com.example.project
 
 import com.example.project.gamification.GamificationEngine
 import com.example.project.model.StudentProfile
+import com.example.project.model.WeekDayStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -120,5 +121,21 @@ class GamificationEngineTest {
         val (bought, _) = GamificationEngine.buyStreakFreeze(rich)
         assertEquals(2, bought.streakFreezes)
         assertEquals(70, bought.gems)
+    }
+
+    @Test
+    fun weekDaySlotsMarksDoneTodayPendingMissedAndUpcoming() {
+        // 2026-12-11 is a Friday (Mon=12-07 .. Sun=12-13)
+        val active = setOf("2026-12-07", "2026-12-08", "2026-12-10")
+        val slots = GamificationEngine.weekDaySlots(active, "2026-12-11")
+        assertEquals(7, slots.size)
+        assertEquals("M", slots[0].shortLabel)
+        assertEquals(WeekDayStatus.DONE, slots[0].status)      // Mon
+        assertEquals(WeekDayStatus.DONE, slots[1].status)      // Tue
+        assertEquals(WeekDayStatus.MISSED, slots[2].status)    // Wed
+        assertEquals(WeekDayStatus.DONE, slots[3].status)      // Thu
+        assertEquals(WeekDayStatus.TODAY_PENDING, slots[4].status) // Fri (today)
+        assertEquals(WeekDayStatus.UPCOMING, slots[5].status)  // Sat
+        assertEquals(WeekDayStatus.UPCOMING, slots[6].status)  // Sun
     }
 }

@@ -1,6 +1,9 @@
 package com.example.project.ui
 
 import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -21,6 +24,7 @@ import com.example.project.data.StudyFlowRepository
 import com.example.project.databinding.FragmentProfileBinding
 import com.example.project.model.DashboardSnapshot
 import com.example.project.network.CompetitiveProfileService
+import com.example.project.widget.StreakWidgetProvider
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
@@ -50,6 +54,7 @@ class ProfileFragment : Fragment() {
             val msg = repository.buyStreakFreeze()
             Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
         }
+        binding.btnPinWidget.setOnClickListener { pinStreakWidget() }
 
         binding.btnSyncLeetcode.setOnClickListener { syncLeetCode() }
         binding.btnEditLeetcodeManual.setOnClickListener { showManualLeetCodeDialog() }
@@ -350,6 +355,23 @@ class ProfileFragment : Fragment() {
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun pinStreakWidget() {
+        val ctx = requireContext()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val appWidgetManager = AppWidgetManager.getInstance(ctx)
+            val provider = ComponentName(ctx, StreakWidgetProvider::class.java)
+            if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                val requested = appWidgetManager.requestPinAppWidget(provider, null, null)
+                if (requested) return
+            }
+        }
+        Toast.makeText(
+            ctx,
+            "Long-press your Home Screen → Widgets → StudyFlow to place the Streak Widget!",
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     override fun onDestroyView() {

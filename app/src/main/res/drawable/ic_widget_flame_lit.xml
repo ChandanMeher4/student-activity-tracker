@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Outer flame glow -->
+    <path
+        android:fillColor="#33FFE082"
+        android:pathData="M32,32m-28,0a28,28 0,1 1,56 0a28,28 0,1 1,-56 0" />
+    <!-- Main flame body -->
+    <path android:pathData="M33,6 C33,6 49,19 49,35 C49,45.5 41.4,54 32,54 C22.6,54 15,45.5 15,35 C15,27 19.6,20.4 22.8,17 C23.2,21.5 26.2,24 28.4,24 C26.2,16.5 33,6 33,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="32"
+                android:endY="54"
+                android:startX="32"
+                android:startY="6"
+                android:type="linear">
+                <item
+                    android:color="#FFE066"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF9500"
+                    android:offset="0.55" />
+                <item
+                    android:color="#FF4500"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Cute Duolingo-style mascot eyes -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,35m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,35m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:fillColor="#24233A"
+        android:pathData="M26.8,35.2m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <path
+        android:fillColor="#24233A"
+        android:pathData="M37.2,35.2m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <!-- Happy smile -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,42 C30,45 34,45 36,42"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

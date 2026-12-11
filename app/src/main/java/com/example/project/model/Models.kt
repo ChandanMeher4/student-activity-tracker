@@ -108,6 +108,19 @@ data class LevelInfo(
     val progressPercent: Int
 )
 
+enum class WeekDayStatus {
+    DONE,
+    TODAY_PENDING,
+    MISSED,
+    UPCOMING
+}
+
+data class WeekDaySlot(
+    val shortLabel: String,
+    val dateKey: String,
+    val status: WeekDayStatus
+)
+
 data class DashboardSnapshot(
     val profile: StudentProfile,
     val levelInfo: LevelInfo,
