@@ -1,5 +1,6 @@
 package com.example.project.ui
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.res.ColorStateList
@@ -16,6 +17,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
@@ -28,6 +30,8 @@ import com.example.project.data.StudyFlowRepository
 import com.example.project.databinding.FragmentProfileBinding
 import com.example.project.model.DashboardSnapshot
 import com.example.project.network.CompetitiveProfileService
+import com.example.project.notifications.NotificationHelper
+import com.example.project.notifications.ReminderScheduler
 import com.example.project.widget.StreakWidgetProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -41,6 +45,21 @@ class ProfileFragment : Fragment() {
         get() = (requireActivity().application as StudyFlowApp).repository
 
     private var latestSnapshot: DashboardSnapshot? = null
+
+    private val requestNotifPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            ReminderScheduler.sendImmediatePreview(requireContext())
+            Toast.makeText(requireContext(), "Test notifications sent", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(
+                requireContext(),
+                "Allow notifications in Android settings to receive streak & deadline alerts.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -60,6 +79,8 @@ class ProfileFragment : Fragment() {
             Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
         }
         binding.btnPinWidget.setOnClickListener { pinStreakWidget() }
+        binding.btnReminderHour.setOnClickListener { showReminderHourDialog() }
+        binding.btnTestNotification.setOnClickListener { triggerTestNotification() }
 
         binding.btnSyncLeetcode.setOnClickListener { syncLeetCode() }
         binding.btnEditLeetcodeManual.setOnClickListener { showManualLeetCodeDialog() }
@@ -92,6 +113,18 @@ class ProfileFragment : Fragment() {
         binding.tvMetricBest.text = "Best ${p.longestStreak}d"
         binding.tvMetricFreezes.text = p.streakFreezes.toString()
         binding.tvMetricPoints.text = p.gems.toString()
+
+        binding.switchReminders.setOnCheckedChangeListener(null)
+        binding.switchReminders.isChecked = p.remindersEnabled
+        binding.switchReminders.setOnCheckedChangeListener { _, checked ->
+            repository.updateReminderSettings(checked, p.reminderHour)
+            if (checked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !NotificationHelper.hasNotificationPermission(requireContext())
+            ) {
+                requestNotifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        binding.btnReminderHour.text = "Evening Check: ${formatHourLabel(p.reminderHour)}"
 
         if (binding.etLeetcodeHandle.text.isNullOrBlank() && p.leetcodeHandle.isNotBlank()) {
             binding.etLeetcodeHandle.setText(p.leetcodeHandle)
@@ -428,6 +461,44 @@ class ProfileFragment : Fragment() {
             "Long-press your Home Screen -> Widgets -> StudyFlow to place the Streak Widget.",
             Toast.LENGTH_LONG
         ).show()
+    }
+
+    private fun showReminderHourDialog() {
+        val p = latestSnapshot?.profile ?: return
+        val hours = intArrayOf(18, 19, 20, 21, 22)
+        val labels = hours.map { formatHourLabel(it) }.toTypedArray()
+        val currentIdx = hours.indexOf(p.reminderHour).coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Evening Streak Reminder Time")
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                repository.updateReminderSettings(p.remindersEnabled, hours[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun triggerTestNotification() {
+        val ctx = requireContext()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !NotificationHelper.hasNotificationPermission(ctx)
+        ) {
+            requestNotifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        ReminderScheduler.sendImmediatePreview(ctx)
+        Toast.makeText(ctx, "Sent streak & deadline preview alerts", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun formatHourLabel(hour24: Int): String {
+        val amPm = if (hour24 >= 12) "PM" else "AM"
+        val h12 = when {
+            hour24 == 0 -> 12
+            hour24 > 12 -> hour24 - 12
+            else -> hour24
+        }
+        return "$h12:00 $amPm"
     }
 
     override fun onDestroyView() {

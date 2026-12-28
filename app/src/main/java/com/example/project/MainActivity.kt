@@ -1,12 +1,15 @@
 package com.example.project
 
+import android.Manifest
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -16,6 +19,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import com.example.project.databinding.ActivityMainBinding
+import com.example.project.notifications.NotificationHelper
 import com.example.project.ui.HomeFragment
 import com.example.project.ui.PlannerFragment
 import com.example.project.ui.ProfileFragment
@@ -27,6 +31,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var currentTab: Tab = Tab.HOME
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* Permission handled gracefully when firing notifications */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +63,11 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             val initialTab = parseStartTab(intent) ?: Tab.HOME
             switchTab(initialTab)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !NotificationHelper.hasNotificationPermission(this)
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         } else {
             currentTab = Tab.entries.getOrElse(savedInstanceState.getInt(KEY_TAB, 0)) { Tab.HOME }
             updateBottomNavStyles(currentTab)

@@ -42,7 +42,11 @@ class ProfileStore(context: Context) {
             codechefHighestRating = prefs.getInt("codechef_highest_rating", 0),
             codechefSolved = prefs.getInt("codechef_solved", 0),
             codechefLastSynced = prefs.getLong("codechef_last_synced", 0L),
-            customGeminiKey = prefs.getString("custom_gemini_key", "") ?: ""
+            customGeminiKey = prefs.getString("custom_gemini_key", "") ?: "",
+            remindersEnabled = prefs.getBoolean("reminders_enabled", true),
+            reminderHour = prefs.getInt("reminder_hour", 20),
+            lastNotifiedStreakDate = prefs.getString("last_notified_streak_date", "") ?: "",
+            lastNotifiedDeadlineDate = prefs.getString("last_notified_deadline_date", "") ?: ""
         )
     }
 
@@ -74,6 +78,10 @@ class ProfileStore(context: Context) {
             .putInt("codechef_solved", profile.codechefSolved)
             .putLong("codechef_last_synced", profile.codechefLastSynced)
             .putString("custom_gemini_key", profile.customGeminiKey)
+            .putBoolean("reminders_enabled", profile.remindersEnabled)
+            .putInt("reminder_hour", profile.reminderHour)
+            .putString("last_notified_streak_date", profile.lastNotifiedStreakDate)
+            .putString("last_notified_deadline_date", profile.lastNotifiedDeadlineDate)
             .apply()
     }
 

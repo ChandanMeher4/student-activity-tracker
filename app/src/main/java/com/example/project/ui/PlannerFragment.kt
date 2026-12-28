@@ -1,12 +1,14 @@
 package com.example.project.ui
 
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -15,6 +17,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.project.R
 import com.example.project.StudyFlowApp
+import com.example.project.data.ParsedPdfAssignment
+import com.example.project.data.PdfAssignmentParser
 import com.example.project.data.StudyFlowRepository
 import com.example.project.databinding.FragmentPlannerBinding
 import com.example.project.model.AssignmentItem
@@ -37,6 +41,14 @@ class PlannerFragment : Fragment() {
 
     private lateinit var assignmentAdapter: AssignmentAdapter
     private lateinit var scheduleAdapter: ScheduleAdapter
+
+    private val pdfPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            handlePickedPdf(uri)
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -87,6 +99,9 @@ class PlannerFragment : Fragment() {
             showingAssignments = false
             updateSubTabUi()
         }
+        binding.btnImportPdf.setOnClickListener {
+            launchPdfPicker()
+        }
         binding.btnAddPlannerItem.setOnClickListener {
             if (showingAssignments) showAddAssignmentDialog() else showAddScheduleDialog()
         }
@@ -97,6 +112,38 @@ class PlannerFragment : Fragment() {
                     latestSnapshot = snap
                     assignmentAdapter.submitList(snap.assignments)
                     scheduleAdapter.submitList(snap.scheduleItems)
+                }
+            }
+        }
+    }
+
+    private fun launchPdfPicker() {
+        pdfPickerLauncher.launch(arrayOf("application/pdf"))
+    }
+
+    private fun handlePickedPdf(uri: Uri) {
+        val snap = latestSnapshot ?: return
+        binding.pbPlannerLoading.visibility = View.VISIBLE
+        binding.btnImportPdf.isEnabled = false
+        Toast.makeText(requireContext(), "Reading assignment PDF...", Toast.LENGTH_SHORT).show()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = PdfAssignmentParser.extractAndParse(requireContext(), uri, snap)
+                if (!isAdded) return@launch
+                result.onSuccess { parsed ->
+                    showAddAssignmentDialog(prefill = parsed)
+                }.onFailure { err ->
+                    Toast.makeText(
+                        requireContext(),
+                        err.message ?: "Could not parse PDF",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            } finally {
+                if (_binding != null) {
+                    binding.pbPlannerLoading.visibility = View.GONE
+                    binding.btnImportPdf.isEnabled = true
                 }
             }
         }
@@ -114,6 +161,7 @@ class PlannerFragment : Fragment() {
             binding.tabSchedule.setTextColor(mutedColor)
             binding.tabSchedule.setTypeface(null, Typeface.NORMAL)
             binding.rvPlanner.adapter = assignmentAdapter
+            binding.btnImportPdf.visibility = View.VISIBLE
             binding.btnAddPlannerItem.text = "+ Assignment"
         } else {
             binding.tabSchedule.setBackgroundResource(R.drawable.bg_segmented_active)
@@ -123,6 +171,7 @@ class PlannerFragment : Fragment() {
             binding.tabAssignments.setTextColor(mutedColor)
             binding.tabAssignments.setTypeface(null, Typeface.NORMAL)
             binding.rvPlanner.adapter = scheduleAdapter
+            binding.btnImportPdf.visibility = View.GONE
             binding.btnAddPlannerItem.text = "+ Block"
         }
     }
@@ -143,19 +192,29 @@ class PlannerFragment : Fragment() {
         }
     }
 
-    private fun showAddAssignmentDialog() {
+    private fun showAddAssignmentDialog(prefill: ParsedPdfAssignment? = null) {
         val ctx = requireContext()
         val container = UiFormatters.createDialogContainer(ctx)
-        val etTitle = UiFormatters.createStyledField(ctx, "Assignment title")
+        val etTitle = UiFormatters.createStyledField(
+            ctx,
+            "Assignment title",
+            prefill?.title ?: ""
+        )
         val etSubject = UiFormatters.createStyledField(
             ctx,
             "Subject (e.g., DSA, Full-Stack, DBMS)",
+            prefill?.subject ?: "",
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         )
-        val etDue = UiFormatters.createStyledField(ctx, "Due date (e.g., Monday / 18 Dec)")
+        val etDue = UiFormatters.createStyledField(
+            ctx,
+            "Due date (e.g., 2026-12-18 or Friday)",
+            prefill?.dueDate ?: ""
+        )
         val etDesc = UiFormatters.createStyledField(
             ctx,
             "Requirements or details",
+            prefill?.description ?: "",
             singleLine = false
         )
         container.addView(etTitle)
@@ -163,8 +222,8 @@ class PlannerFragment : Fragment() {
         container.addView(etDue)
         container.addView(etDesc)
 
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle("New Assignment")
+        val builder = MaterialAlertDialogBuilder(ctx)
+            .setTitle(if (prefill != null) "Review Parsed PDF Assignment" else "New Assignment")
             .setView(container)
             .setPositiveButton("Save") { _, _ ->
                 val title = etTitle.text.toString().trim()
@@ -175,12 +234,24 @@ class PlannerFragment : Fragment() {
                         title = title,
                         subject = etSubject.text.toString(),
                         dueDate = etDue.text.toString(),
-                        description = etDesc.text.toString()
+                        description = etDesc.text.toString(),
+                        aiPlan = prefill?.aiPlan ?: ""
                     )
+                    if (prefill != null) {
+                        Toast.makeText(ctx, "Assignment imported from PDF", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             .setNegativeButton("Cancel", null)
-            .show()
+
+        if (prefill != null) {
+            builder.setMessage("Extracted via ${prefill.sourceLabel}. Review or edit before saving.")
+        } else {
+            builder.setNeutralButton("Import PDF") { _, _ ->
+                launchPdfPicker()
+            }
+        }
+        builder.show()
     }
 
     private fun showAddScheduleDialog() {

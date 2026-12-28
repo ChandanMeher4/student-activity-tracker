@@ -37,6 +37,35 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/btnImportPdf"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_pill_xp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="8dp">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_upload_pdf"
+                android:tint="@color/sf_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="PDF"
+                android:textColor="@color/sf_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/btnAddPlannerItem"
             android:layout_width="wrap_content"
@@ -44,7 +73,7 @@
             android:background="@drawable/bg_header"
             android:clickable="true"
             android:focusable="true"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="13dp"
             android:paddingVertical="8dp"
             android:text="+ Add"
             android:textColor="#FFFFFF"
@@ -83,6 +112,15 @@
             android:textColor="@color/sf_text_muted"
             android:textSize="13sp" />
     </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/pbPlannerLoading"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginTop="8dp"
+        android:indeterminate="true"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPlanner"

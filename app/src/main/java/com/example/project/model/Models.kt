@@ -97,7 +97,11 @@ data class StudentProfile(
     val codechefHighestRating: Int = 0,
     val codechefSolved: Int = 0,
     val codechefLastSynced: Long = 0L,
-    val customGeminiKey: String = ""
+    val customGeminiKey: String = "",
+    val remindersEnabled: Boolean = true,
+    val reminderHour: Int = 20,
+    val lastNotifiedStreakDate: String = "",
+    val lastNotifiedDeadlineDate: String = ""
 )
 
 data class LevelInfo(

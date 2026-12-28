@@ -96,6 +96,56 @@ object AiTutorService {
         )
     }
 
+    suspend fun extractAssignmentFieldsFromPdf(
+        snapshot: DashboardSnapshot,
+        pdfText: String,
+        fileName: String
+    ): Result<JSONObject> = withContext(Dispatchers.IO) {
+        val apiKey = resolveApiKey(snapshot)
+        if (apiKey.isBlank()) {
+            return@withContext Result.failure(IllegalStateException("No API key"))
+        }
+
+        val snippet = pdfText.trim().take(6500)
+        val prompt = """
+            Extract structured assignment fields from this college assignment PDF text (file: $fileName).
+            Return ONLY valid JSON with these exact keys (no markdown fences, no commentary):
+            {
+              "title": "concise assignment title",
+              "subject": "course or subject name",
+              "dueDate": "deadline as yyyy-MM-dd if exact date found, otherwise readable date/day or 'Check PDF'",
+              "description": "concise 2-4 sentence summary of the deliverables and requirements",
+              "actionPlan": "4 numbered steps on what to deliver, how to build it step-by-step, and a 25-minute starter task (no emojis)"
+            }
+
+            PDF TEXT:
+            $snippet
+        """.trimIndent()
+
+        val result = callGeminiApi(
+            apiKey = apiKey,
+            systemInstruction = "You extract structured college assignment metadata into strict JSON. Return only JSON.",
+            prompt = prompt
+        )
+        if (result.isFailure) {
+            return@withContext Result.failure(result.exceptionOrNull() ?: IllegalStateException("Gemini failed"))
+        }
+
+        try {
+            val raw = result.getOrThrow()
+                .removePrefix("```json")
+                .removePrefix("```")
+                .removeSuffix("```")
+                .trim()
+            val start = raw.indexOf('{')
+            val end = raw.lastIndexOf('}')
+            val jsonSlice = if (start >= 0 && end > start) raw.substring(start, end + 1) else raw
+            Result.success(JSONObject(jsonSlice))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     fun resolveApiKey(snapshot: DashboardSnapshot): String {
         val custom = snapshot.profile.customGeminiKey.trim()
         if (custom.isNotEmpty()) return custom

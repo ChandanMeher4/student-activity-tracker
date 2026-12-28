@@ -12,6 +12,9 @@ import com.example.project.model.DashboardSnapshot
 import com.example.project.model.ScheduleItem
 import com.example.project.model.StudentProfile
 import com.example.project.model.TaskItem
+import com.example.project.notifications.NotificationHelper
+import com.example.project.notifications.ReminderEvaluator
+import com.example.project.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -119,15 +122,32 @@ class StudyFlowRepository(private val appContext: Context) {
     }
 
     @Synchronized
-    fun addAssignment(title: String, subject: String, dueDate: String, description: String) {
-        db.insertAssignment(
-            AssignmentItem(
-                title = title.trim(),
-                subject = subject.trim().ifEmpty { "General" },
-                dueDate = dueDate.trim().ifEmpty { "Soon" },
-                description = description.trim()
-            )
+    fun addAssignment(
+        title: String,
+        subject: String,
+        dueDate: String,
+        description: String,
+        aiPlan: String = ""
+    ) {
+        val newItem = AssignmentItem(
+            title = title.trim(),
+            subject = subject.trim().ifEmpty { "General" },
+            dueDate = dueDate.trim().ifEmpty { "Soon" },
+            description = description.trim(),
+            aiPlan = aiPlan.trim()
         )
+        db.insertAssignment(newItem)
+
+        val profile = profileStore.load()
+        if (profile.remindersEnabled) {
+            val urgent = ReminderEvaluator.evaluateDeadlines(
+                listOf(newItem),
+                ProfileStore.todayDateKey()
+            )
+            if (urgent != null && urgent.isUrgent) {
+                NotificationHelper.showDeadlineNotification(appContext, urgent)
+            }
+        }
         refresh()
     }
 
@@ -238,6 +258,18 @@ class StudyFlowRepository(private val appContext: Context) {
     }
 
     @Synchronized
+    fun updateReminderSettings(enabled: Boolean, reminderHour: Int) {
+        val current = profileStore.load()
+        val updated = current.copy(
+            remindersEnabled = enabled,
+            reminderHour = reminderHour.coerceIn(7, 22)
+        )
+        profileStore.save(updated)
+        ReminderScheduler.schedule(appContext)
+        refresh()
+    }
+
+    @Synchronized
     fun addChatMessage(isUser: Boolean, content: String, sourceLabel: String = "") {
         db.insertChatMessage(
             ChatMessage(
@@ -301,6 +333,13 @@ class StudyFlowRepository(private val appContext: Context) {
                 append(" • Daily goal reached (+10 bonus pts)")
             }
             if (unlockedNow.isNotEmpty()) {
+                if (outcome.updatedProfile.remindersEnabled) {
+                    NotificationHelper.showMilestoneNotification(
+                        context = appContext,
+                        title = "Milestone Unlocked: ${unlockedNow.first()}",
+                        message = "Earned ${unlockedNow.joinToString(", ")}. Keep your streak going."
+                    )
+                }
                 append(" • Badge unlocked: ${unlockedNow.joinToString(", ")}")
             }
         }
