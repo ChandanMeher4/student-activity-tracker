@@ -13,6 +13,16 @@ val localProps = Properties().apply {
 val geminiApiKey = (localProps.getProperty("GEMINI_API_KEY") ?: "")
     .replace("\"", "\\\"")
 
+val signingStorePath = System.getenv("SIGNING_STORE_FILE") ?: ""
+val signingStorePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: ""
+val signingKeyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: ""
+val signingKeyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: ""
+val hasReleaseSigning = signingStorePath.isNotEmpty() &&
+    file(signingStorePath).exists() &&
+    signingStorePassword.isNotEmpty() &&
+    signingKeyAlias.isNotEmpty() &&
+    signingKeyPassword.isNotEmpty()
+
 android {
     namespace = "com.example.project"
     compileSdk {
@@ -35,8 +45,24 @@ android {
         viewBinding = true
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(signingStorePath)
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
