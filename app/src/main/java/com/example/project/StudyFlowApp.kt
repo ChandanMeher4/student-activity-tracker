@@ -10,7 +10,7 @@ class StudyFlowApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        NotificationHelper.ensureChannels(this)
-        ReminderScheduler.schedule(this)
+        runCatching { NotificationHelper.ensureChannels(this) }
+        runCatching { ReminderScheduler.schedule(this) }
     }
 }

@@ -63,9 +63,9 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // Keep R8 disabled unless full Room/WorkManager/PDFBox keep rules are verified on-device
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
