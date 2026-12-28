@@ -131,4 +131,28 @@ class CompetitiveProfileAndTutorTest {
         assertTrue(contextText.contains("CodeChef"))
         assertTrue(contextText.contains("LeetCode"))
     }
+
+    @Test
+    fun resolvesWorkerProxyOrCustomKeyEndpoint() {
+        val baseSnapshot = DashboardSnapshot(
+            profile = StudentProfile(customGeminiKey = ""),
+            levelInfo = GamificationEngine.levelInfo(0),
+            tasks = emptyList(),
+            assignments = emptyList(),
+            scheduleItems = emptyList(),
+            activityLogs = emptyList(),
+            badges = emptyList(),
+            chatMessages = emptyList()
+        )
+        assertEquals(AiTutorService.AI_PROXY_URL, AiTutorService.resolveTargetEndpoint(baseSnapshot))
+        assertTrue(AiTutorService.isGeminiConfigured(baseSnapshot))
+
+        val customSnapshot = baseSnapshot.copy(
+            profile = baseSnapshot.profile.copy(customGeminiKey = "test-user-key")
+        )
+        assertTrue(
+            AiTutorService.resolveTargetEndpoint(customSnapshot)!!
+                .contains("generativelanguage.googleapis.com")
+        )
+    }
 }

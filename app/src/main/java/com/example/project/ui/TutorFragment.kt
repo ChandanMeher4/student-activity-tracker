@@ -91,7 +91,7 @@ class TutorFragment : Fragment() {
 
     private fun renderContext(snap: DashboardSnapshot) {
         val p = snap.profile
-        val hasGemini = AiTutorService.resolveApiKey(snap).isNotBlank()
+        val hasGemini = AiTutorService.isGeminiConfigured(snap)
         val mode = if (hasGemini) "Gemini AI" else "Offline Guide"
         val lcText = if (p.leetcodeSolved > 0 || p.leetcodeRating > 0) "LC ${p.leetcodeRating}/${p.leetcodeSolved}" else "LC unlinked"
         val ccText = if (p.codechefRating > 0) "CC ${p.codechefRating}" else "CC unlinked"

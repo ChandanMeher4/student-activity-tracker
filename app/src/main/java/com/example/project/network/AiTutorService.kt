@@ -21,16 +21,18 @@ data class AiReply(
 
 object AiTutorService {
 
+    const val AI_PROXY_URL = "https://studyflow-ai.mchandan1204.workers.dev/"
+
     suspend fun askTutor(
         snapshot: DashboardSnapshot,
         userPrompt: String
     ): AiReply = withContext(Dispatchers.IO) {
-        val apiKey = resolveApiKey(snapshot)
+        val endpoint = resolveTargetEndpoint(snapshot)
         val contextSummary = buildStudentContextSummary(snapshot)
 
-        if (apiKey.isNotBlank()) {
+        if (endpoint != null) {
             val geminiResult = callGeminiApi(
-                apiKey = apiKey,
+                endpointUrl = endpoint,
                 systemInstruction = """
                     You are StudyFlow AI Mentor, a concise and thoughtful academic and engineering coach.
                     Ground every response in the student's actual profile metrics (CodeChef/LeetCode ratings, solved counts, target career goal, streak, and pending assignments).
@@ -47,7 +49,7 @@ object AiTutorService {
         }
 
         val offlineText = SmartOfflineAdvisor.answerQuery(snapshot, userPrompt)
-        val label = if (apiKey.isNotBlank()) {
+        val label = if (endpoint != null) {
             "Offline Guide (Fallback)"
         } else {
             "Offline Guide"
@@ -59,7 +61,7 @@ object AiTutorService {
         snapshot: DashboardSnapshot,
         assignment: AssignmentItem
     ): AiReply = withContext(Dispatchers.IO) {
-        val apiKey = resolveApiKey(snapshot)
+        val endpoint = resolveTargetEndpoint(snapshot)
         val contextSummary = buildStudentContextSummary(snapshot)
         val prompt = """
             Analyze this student assignment and provide a practical execution plan:
@@ -76,9 +78,9 @@ object AiTutorService {
             4) A 25-minute "Start Right Now" action.
         """.trimIndent()
 
-        if (apiKey.isNotBlank()) {
+        if (endpoint != null) {
             val geminiResult = callGeminiApi(
-                apiKey = apiKey,
+                endpointUrl = endpoint,
                 systemInstruction = "You are StudyFlow Assignment Analyzer. Give concise, actionable, numbered steps tailored to the student's profile and target goal. Do not use emojis.",
                 prompt = "STUDENT CONTEXT:\n$contextSummary\n\n$prompt"
             )
@@ -92,7 +94,7 @@ object AiTutorService {
 
         AiReply(
             text = SmartOfflineAdvisor.analyzeAssignment(snapshot, assignment),
-            sourceLabel = if (apiKey.isNotBlank()) "Offline Guide (Fallback)" else "Offline Guide"
+            sourceLabel = if (endpoint != null) "Offline Guide (Fallback)" else "Offline Guide"
         )
     }
 
@@ -101,10 +103,8 @@ object AiTutorService {
         pdfText: String,
         fileName: String
     ): Result<JSONObject> = withContext(Dispatchers.IO) {
-        val apiKey = resolveApiKey(snapshot)
-        if (apiKey.isBlank()) {
-            return@withContext Result.failure(IllegalStateException("No API key"))
-        }
+        val endpoint = resolveTargetEndpoint(snapshot)
+            ?: return@withContext Result.failure(IllegalStateException("No Gemini endpoint configured"))
 
         val snippet = pdfText.trim().take(6500)
         val prompt = """
@@ -123,7 +123,7 @@ object AiTutorService {
         """.trimIndent()
 
         val result = callGeminiApi(
-            apiKey = apiKey,
+            endpointUrl = endpoint,
             systemInstruction = "You extract structured college assignment metadata into strict JSON. Return only JSON.",
             prompt = prompt
         )
@@ -146,10 +146,21 @@ object AiTutorService {
         }
     }
 
+    fun isGeminiConfigured(snapshot: DashboardSnapshot): Boolean =
+        resolveTargetEndpoint(snapshot) != null
+
     fun resolveApiKey(snapshot: DashboardSnapshot): String {
         val custom = snapshot.profile.customGeminiKey.trim()
         if (custom.isNotEmpty()) return custom
         return BuildConfig.GEMINI_API_KEY.trim()
+    }
+
+    fun resolveTargetEndpoint(snapshot: DashboardSnapshot): String? {
+        val key = resolveApiKey(snapshot)
+        if (key.isNotEmpty()) {
+            return "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$key"
+        }
+        return AI_PROXY_URL.takeIf { it.isNotBlank() }
     }
 
     fun buildStudentContextSummary(snapshot: DashboardSnapshot): String {
@@ -186,12 +197,12 @@ object AiTutorService {
     }
 
     private fun callGeminiApi(
-        apiKey: String,
+        endpointUrl: String,
         systemInstruction: String,
         prompt: String
     ): Result<String> {
         return try {
-            val endpoint = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$apiKey")
+            val endpoint = URL(endpointUrl)
             val conn = (endpoint.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 12000
